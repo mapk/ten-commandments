@@ -12,6 +12,7 @@ export function useScrollAnimation(
   const { threshold = [0, 0.2, 0.4, 0.6, 0.8, 1], rootMargin = "0px" } = options;
   const [scrollProgress, setScrollProgress] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
+  const [elementInView, setElementInView] = useState<Element | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -20,6 +21,7 @@ export function useScrollAnimation(
       const scrollTop = window.scrollY;
       
       // Calculate how far down the page we've scrolled
+      // Normalize to a value between 0 and 1
       const scrollPercent = scrollTop / (documentHeight - windowHeight);
       setScrollProgress(Math.min(Math.max(scrollPercent, 0), 1));
     };
@@ -30,11 +32,55 @@ export function useScrollAnimation(
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // This hook could be expanded with more functionality like IntersectionObserver
-  // to detect when elements come into view
+  // Set up IntersectionObserver if needed in the future
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          setIsVisible(entry.isIntersecting);
+          if (entry.isIntersecting) {
+            setElementInView(entry.target);
+          }
+        });
+      },
+      { threshold, rootMargin }
+    );
+
+    return () => {
+      if (elementInView) {
+        observer.unobserve(elementInView);
+      }
+    };
+  }, [elementInView, threshold, rootMargin]);
+
+  const observe = (element: Element) => {
+    if (typeof IntersectionObserver !== 'undefined' && element) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            setIsVisible(entry.isIntersecting);
+            if (entry.isIntersecting) {
+              setElementInView(entry.target);
+            }
+          });
+        },
+        { threshold, rootMargin }
+      );
+      
+      observer.observe(element);
+      return () => observer.unobserve(element);
+    }
+    
+    return () => {};
+  };
 
   return {
     scrollProgress,
     isVisible,
+    observe
   };
 }
