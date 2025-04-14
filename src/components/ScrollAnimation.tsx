@@ -29,27 +29,33 @@ const ScrollAnimation: React.FC = () => {
   const getLeftCubeStyle = () => {
     if (currentStage < 2) return {};
     
-    const translateX = currentStage >= 2 ? '-80px' : '0';
-    const rotateY = currentStage >= 2 ? '-30deg' : '0deg';
+    // Enhanced separation and improved perspective angle
+    const translateX = currentStage >= 2 ? '-120px' : '0';
+    const translateZ = currentStage >= 2 ? '-50px' : '0';
+    const rotateY = currentStage >= 2 ? '-45deg' : '0deg';
+    const rotateX = currentStage >= 2 ? '15deg' : '0deg';
     
     return {
-      transform: `translateX(${translateX}) rotateY(${rotateY})`
+      transform: `translateX(${translateX}) translateZ(${translateZ}) rotateY(${rotateY}) rotateX(${rotateX})`
     };
   };
 
   const getRightCubeStyle = () => {
     if (currentStage < 2) return {};
     
-    const translateX = currentStage >= 2 ? '80px' : '0';
-    const rotateY = currentStage >= 2 ? '30deg' : '0deg';
+    // Enhanced separation and improved perspective angle
+    const translateX = currentStage >= 2 ? '120px' : '0';
+    const translateZ = currentStage >= 2 ? '-50px' : '0';
+    const rotateY = currentStage >= 2 ? '45deg' : '0deg';
+    const rotateX = currentStage >= 2 ? '15deg' : '0deg';
     
     return {
-      transform: `translateX(${translateX}) rotateY(${rotateY})`
+      transform: `translateX(${translateX}) translateZ(${translateZ}) rotateY(${rotateY}) rotateX(${rotateX})`
     };
   };
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="relative" style={{ perspective: '1500px' }}>
       {/* Initial state - single square */}
       <div 
         className={cn(
@@ -74,45 +80,53 @@ const ScrollAnimation: React.FC = () => {
       {/* Third state - separated 3D cubes without letters */}
       <div 
         className={cn(
-          "perspective-1000 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-64 transition-opacity duration-500",
+          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-64 transition-opacity duration-500",
           currentStage === 2 ? "opacity-100" : "opacity-0"
         )}
+        style={{ perspective: '1500px' }}
       >
         {/* Left cube */}
         <div 
-          className="preserve-3d absolute left-1/2 top-0 w-32 h-64 origin-right transition-transform duration-500"
+          className="preserve-3d absolute left-1/2 top-0 w-32 h-64 origin-right transition-transform duration-500 shadow-lg"
           style={getLeftCubeStyle()}
         >
           {/* Front side */}
           <div className="absolute w-full h-full bg-animation-square border-2 border-animation-border transform-gpu backface-visibility-visible"></div>
           
           {/* Right side */}
-          <div className="absolute w-20 h-full bg-animation-square bg-opacity-50 border-2 border-animation-border transform-gpu origin-left rotateY(90deg) translate-x-full"></div>
+          <div className="absolute w-20 h-full bg-animation-square bg-opacity-70 border-2 border-animation-border transform-gpu origin-left rotateY(90deg) translate-x-full"></div>
+          
+          {/* Top side */}
+          <div className="absolute w-full h-20 bg-animation-square bg-opacity-80 border-2 border-animation-border transform-gpu origin-bottom rotateX(-90deg) -translate-y-full"></div>
         </div>
         
         {/* Right cube */}
         <div 
-          className="preserve-3d absolute left-1/2 top-0 w-32 h-64 origin-left transition-transform duration-500"
+          className="preserve-3d absolute left-1/2 top-0 w-32 h-64 origin-left transition-transform duration-500 shadow-lg"
           style={getRightCubeStyle()}
         >
           {/* Front side */}
           <div className="absolute w-full h-full bg-animation-square border-2 border-animation-border transform-gpu backface-visibility-visible"></div>
           
           {/* Left side */}
-          <div className="absolute w-20 h-full bg-animation-square bg-opacity-50 border-2 border-animation-border transform-gpu origin-right rotateY(-90deg) -translate-x-full"></div>
+          <div className="absolute w-20 h-full bg-animation-square bg-opacity-70 border-2 border-animation-border transform-gpu origin-right rotateY(-90deg) -translate-x-full"></div>
+          
+          {/* Top side */}
+          <div className="absolute w-full h-20 bg-animation-square bg-opacity-80 border-2 border-animation-border transform-gpu origin-bottom rotateX(-90deg) -translate-y-full"></div>
         </div>
       </div>
 
       {/* Fourth state - separated 3D cubes with Hebrew letters */}
       <div 
         className={cn(
-          "perspective-1000 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-64 transition-opacity duration-500",
+          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-64 transition-opacity duration-500",
           currentStage === 3 ? "opacity-100" : "opacity-0"
         )}
+        style={{ perspective: '1500px' }}
       >
         {/* Left cube */}
         <div 
-          className="preserve-3d absolute left-1/2 top-0 w-32 h-64 origin-right transition-transform duration-500"
+          className="preserve-3d absolute left-1/2 top-0 w-32 h-64 origin-right transition-transform duration-500 shadow-lg"
           style={getLeftCubeStyle()}
         >
           {/* Front side */}
@@ -125,12 +139,15 @@ const ScrollAnimation: React.FC = () => {
           </div>
           
           {/* Right side */}
-          <div className="absolute w-20 h-full bg-animation-square bg-opacity-50 border-2 border-animation-border transform-gpu origin-left rotateY(90deg) translate-x-full"></div>
+          <div className="absolute w-20 h-full bg-animation-square bg-opacity-70 border-2 border-animation-border transform-gpu origin-left rotateY(90deg) translate-x-full"></div>
+          
+          {/* Top side */}
+          <div className="absolute w-full h-20 bg-animation-square bg-opacity-80 border-2 border-animation-border transform-gpu origin-bottom rotateX(-90deg) -translate-y-full"></div>
         </div>
         
         {/* Right cube */}
         <div 
-          className="preserve-3d absolute left-1/2 top-0 w-32 h-64 origin-left transition-transform duration-500"
+          className="preserve-3d absolute left-1/2 top-0 w-32 h-64 origin-left transition-transform duration-500 shadow-lg"
           style={getRightCubeStyle()}
         >
           {/* Front side */}
@@ -143,7 +160,10 @@ const ScrollAnimation: React.FC = () => {
           </div>
           
           {/* Left side */}
-          <div className="absolute w-20 h-full bg-animation-square bg-opacity-50 border-2 border-animation-border transform-gpu origin-right rotateY(-90deg) -translate-x-full"></div>
+          <div className="absolute w-20 h-full bg-animation-square bg-opacity-70 border-2 border-animation-border transform-gpu origin-right rotateY(-90deg) -translate-x-full"></div>
+          
+          {/* Top side */}
+          <div className="absolute w-full h-20 bg-animation-square bg-opacity-80 border-2 border-animation-border transform-gpu origin-bottom rotateX(-90deg) -translate-y-full"></div>
         </div>
       </div>
 
