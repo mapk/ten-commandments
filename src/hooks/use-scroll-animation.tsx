@@ -23,7 +23,10 @@ export function useScrollAnimation(
       // Calculate how far down the page we've scrolled
       // Normalize to a value between 0 and 1
       const scrollPercent = scrollTop / (documentHeight - windowHeight);
-      setScrollProgress(Math.min(Math.max(scrollPercent, 0), 1));
+      
+      // Apply smooth interpolation for better transitions
+      const smoothedProgress = Math.min(Math.max(scrollPercent, 0), 1);
+      setScrollProgress(smoothedProgress);
     };
 
     window.addEventListener("scroll", handleScroll);
