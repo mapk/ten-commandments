@@ -1,3 +1,4 @@
+
 import type { Config } from "tailwindcss";
 
 export default {
@@ -61,7 +62,12 @@ export default {
 					'accent-foreground': 'hsl(var(--sidebar-accent-foreground))',
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
-				}
+				},
+				// Custom colors for our animation
+				'animation-bg': '#ff4a60',
+				'animation-square': '#33e8f0',
+				'animation-border': '#000000',
+				'animation-cube-side': '#e6f9fb'
 			},
 			borderRadius: {
 				lg: 'var(--radius)',
@@ -84,13 +90,63 @@ export default {
 					to: {
 						height: '0'
 					}
+				},
+				// Add custom keyframes for our animation
+				'split-vertical': {
+					'0%': { 
+						transform: 'translateX(0)'
+					},
+					'100%': { 
+						transform: 'translateX(var(--split-distance))'
+					}
+				},
+				'reveal-cube': {
+					'0%': { 
+						transform: 'translateX(0) rotateY(0)',
+						opacity: '1'
+					},
+					'100%': { 
+						transform: 'translateX(var(--cube-distance)) rotateY(var(--cube-rotation))',
+						opacity: '1'
+					}
+				},
+				'fade-in': {
+					'0%': { opacity: '0' },
+					'100%': { opacity: '1' }
 				}
 			},
 			animation: {
 				'accordion-down': 'accordion-down 0.2s ease-out',
-				'accordion-up': 'accordion-up 0.2s ease-out'
+				'accordion-up': 'accordion-up 0.2s ease-out',
+				'split-left': 'split-vertical 0.8s ease-out forwards',
+				'split-right': 'split-vertical 0.8s ease-out forwards',
+				'reveal-cube-left': 'reveal-cube 1s ease-out forwards',
+				'reveal-cube-right': 'reveal-cube 1s ease-out forwards',
+				'fade-in': 'fade-in 0.5s ease-out forwards'
+			},
+			perspective: {
+				'1000': '1000px',
+				'2000': '2000px'
+			},
+			transformStyle: {
+				'3d': 'preserve-3d'
 			}
 		}
 	},
-	plugins: [require("tailwindcss-animate")],
+	plugins: [
+		require("tailwindcss-animate"),
+		function({ addUtilities }) {
+			addUtilities({
+				'.perspective-1000': {
+					'perspective': '1000px'
+				},
+				'.perspective-2000': {
+					'perspective': '2000px'
+				},
+				'.preserve-3d': {
+					'transform-style': 'preserve-3d'
+				}
+			})
+		}
+	],
 } satisfies Config;
