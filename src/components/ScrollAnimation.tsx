@@ -21,41 +21,12 @@ const ScrollAnimation: React.FC = () => {
     }
   }, [scrollProgress]);
 
-  // Calculate transform values based on current stage
-  const getLeftCubeStyle = () => {
-    if (currentStage < 2) return {};
-    
-    // Enhanced separation and improved perspective angle for 3D effect
-    const translateX = currentStage >= 2 ? '-150px' : '0';
-    const translateZ = currentStage >= 2 ? '-50px' : '0';
-    const rotateY = currentStage >= 2 ? '-45deg' : '0deg';
-    const rotateX = currentStage >= 2 ? '15deg' : '0deg';
-    
-    return {
-      transform: `translateX(${translateX}) translateZ(${translateZ}) rotateY(${rotateY}) rotateX(${rotateX})`
-    };
-  };
-
-  const getRightCubeStyle = () => {
-    if (currentStage < 2) return {};
-    
-    // Enhanced separation and improved perspective angle for 3D effect
-    const translateX = currentStage >= 2 ? '150px' : '0';
-    const translateZ = currentStage >= 2 ? '-50px' : '0';
-    const rotateY = currentStage >= 2 ? '45deg' : '0deg';
-    const rotateX = currentStage >= 2 ? '15deg' : '0deg';
-    
-    return {
-      transform: `translateX(${translateX}) translateZ(${translateZ}) rotateY(${rotateY}) rotateX(${rotateX})`
-    };
-  };
-
   return (
-    <div ref={containerRef} className="relative" style={{ perspective: '1500px' }}>
+    <div ref={containerRef} className="relative w-80 h-80" style={{ perspective: '1500px' }}>
       {/* Initial state - single square */}
       <div 
         className={cn(
-          "w-80 h-80 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500",
+          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 w-80 h-80",
           currentStage > 0 ? "opacity-0" : "opacity-100"
         )}
       >
@@ -69,7 +40,7 @@ const ScrollAnimation: React.FC = () => {
       {/* Second state - square with split line */}
       <div 
         className={cn(
-          "w-80 h-80 absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500",
+          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 w-80 h-80",
           currentStage === 1 ? "opacity-100" : "opacity-0"
         )}
       >
@@ -91,7 +62,11 @@ const ScrollAnimation: React.FC = () => {
         {/* Left cube */}
         <div 
           className="preserve-3d absolute left-1/2 top-0 w-40 h-80 origin-right transition-transform duration-500"
-          style={getLeftCubeStyle()}
+          style={{
+            transform: currentStage >= 2 
+              ? 'translateX(-150px) translateZ(-50px) rotateY(-45deg) rotateX(15deg)' 
+              : 'translateX(0) translateZ(0) rotateY(0deg) rotateX(0deg)'
+          }}
         >
           <img 
             src="/lovable-uploads/7d2d37f8-51b8-440f-9bff-3950e147d21b.png" 
@@ -103,7 +78,11 @@ const ScrollAnimation: React.FC = () => {
         {/* Right cube */}
         <div 
           className="preserve-3d absolute left-1/2 top-0 w-40 h-80 origin-left transition-transform duration-500"
-          style={getRightCubeStyle()}
+          style={{
+            transform: currentStage >= 2 
+              ? 'translateX(150px) translateZ(-50px) rotateY(45deg) rotateX(15deg)' 
+              : 'translateX(0) translateZ(0) rotateY(0deg) rotateX(0deg)'
+          }}
         >
           <img 
             src="/lovable-uploads/31baaf72-af33-43f8-8c0b-5d9868525b15.png" 
@@ -124,7 +103,11 @@ const ScrollAnimation: React.FC = () => {
         {/* Left cube with letters */}
         <div 
           className="preserve-3d absolute left-1/2 top-0 w-40 h-80 origin-right transition-transform duration-500"
-          style={getLeftCubeStyle()}
+          style={{
+            transform: currentStage >= 3 
+              ? 'translateX(-150px) translateZ(-50px) rotateY(-45deg) rotateX(15deg)' 
+              : 'translateX(0) translateZ(0) rotateY(0deg) rotateX(0deg)'
+          }}
         >
           <img 
             src="/lovable-uploads/7cc77a04-4aa2-446b-b050-4757c8449cbf.png" 
@@ -136,7 +119,11 @@ const ScrollAnimation: React.FC = () => {
         {/* Right cube with letters */}
         <div 
           className="preserve-3d absolute left-1/2 top-0 w-40 h-80 origin-left transition-transform duration-500"
-          style={getRightCubeStyle()}
+          style={{
+            transform: currentStage >= 3 
+              ? 'translateX(150px) translateZ(-50px) rotateY(45deg) rotateX(15deg)' 
+              : 'translateX(0) translateZ(0) rotateY(0deg) rotateX(0deg)'
+          }}
         >
           <img 
             src="/lovable-uploads/21ea29f6-582c-4c40-8e4c-90a422143510.png" 
