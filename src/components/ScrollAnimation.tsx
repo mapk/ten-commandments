@@ -73,7 +73,7 @@ const ScrollAnimation: React.FC = () => {
         )}
       >
         <img 
-          src="/lovable-uploads/d8691458-b31a-4864-aa7b-764e3b08a230.png" 
+          src="/lovable-uploads/de524a36-4036-47a6-84cc-15921ffb1308.png" 
           alt="Cubes with Hebrew Letters" 
           className="w-full object-contain"
         />
