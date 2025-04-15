@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useScrollAnimation } from '@/hooks/use-scroll-animation';
@@ -8,7 +7,6 @@ const ScrollAnimation: React.FC = () => {
   const { scrollProgress } = useScrollAnimation();
   const [currentStage, setCurrentStage] = useState(0);
   
-  // Update animation stage based on scroll progress
   useEffect(() => {
     if (scrollProgress < 0.2) {
       setCurrentStage(0); // Initial square
@@ -22,36 +20,33 @@ const ScrollAnimation: React.FC = () => {
   }, [scrollProgress]);
 
   return (
-    <div ref={containerRef} className="relative w-80 h-80" style={{ perspective: '1500px' }}>
-      {/* Initial state - single square */}
+    <div ref={containerRef} className="relative w-80" style={{ perspective: '1500px' }}>
       <div 
         className={cn(
-          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 w-80 h-80",
+          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 w-80",
           currentStage > 0 ? "opacity-0" : "opacity-100"
         )}
       >
         <img 
           src="/lovable-uploads/75a87fb0-6e46-4408-8ad0-3b2a290f805f.png" 
           alt="Square" 
-          className="w-full h-full object-contain"
+          className="w-full object-contain"
         />
       </div>
 
-      {/* Second state - square with split line */}
       <div 
         className={cn(
-          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 w-80 h-80",
+          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 w-80",
           currentStage === 1 ? "opacity-100" : "opacity-0"
         )}
       >
         <img 
           src="/lovable-uploads/55cf52f5-a88b-4c23-b8ec-2a0d156c7152.png" 
           alt="Split Square" 
-          className="w-full h-full object-contain"
+          className="w-full object-contain"
         />
       </div>
 
-      {/* Third state - separated 3D cubes without letters */}
       <div 
         className={cn(
           "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-80 transition-opacity duration-500",
@@ -59,7 +54,6 @@ const ScrollAnimation: React.FC = () => {
         )}
         style={{ perspective: '1500px' }}
       >
-        {/* Left cube */}
         <div 
           className="preserve-3d absolute left-1/2 top-0 w-40 h-80 origin-right transition-transform duration-500"
           style={{
@@ -75,7 +69,6 @@ const ScrollAnimation: React.FC = () => {
           />
         </div>
         
-        {/* Right cube */}
         <div 
           className="preserve-3d absolute left-1/2 top-0 w-40 h-80 origin-left transition-transform duration-500"
           style={{
@@ -92,7 +85,6 @@ const ScrollAnimation: React.FC = () => {
         </div>
       </div>
 
-      {/* Fourth state - separated 3D cubes with Hebrew letters */}
       <div 
         className={cn(
           "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-80 transition-opacity duration-500",
@@ -100,7 +92,6 @@ const ScrollAnimation: React.FC = () => {
         )}
         style={{ perspective: '1500px' }}
       >
-        {/* Left cube with letters */}
         <div 
           className="preserve-3d absolute left-1/2 top-0 w-40 h-80 origin-right transition-transform duration-500"
           style={{
@@ -116,7 +107,6 @@ const ScrollAnimation: React.FC = () => {
           />
         </div>
         
-        {/* Right cube with letters */}
         <div 
           className="preserve-3d absolute left-1/2 top-0 w-40 h-80 origin-left transition-transform duration-500"
           style={{
