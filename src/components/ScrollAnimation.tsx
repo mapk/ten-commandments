@@ -14,9 +14,9 @@ const ScrollAnimation: React.FC = () => {
     } else if (scrollProgress < 0.5) {
       setCurrentStage(1); // Split square
     } else if (scrollProgress < 0.8) {
-      setCurrentStage(2); // 3D cubes
+      setCurrentStage(2); // Cubes (without letters)
     } else {
-      setCurrentStage(3); // 3D cubes with Hebrew letters
+      setCurrentStage(3); // Cubes with Hebrew letters
     }
   }, [scrollProgress]);
 
@@ -51,99 +51,32 @@ const ScrollAnimation: React.FC = () => {
         />
       </div>
 
-      {/* 3D cubes - stage 2 */}
+      {/* Cubes (without letters) - stage 2 */}
       <div 
         className={cn(
-          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-80 transition-all duration-700",
-          currentStage < 2 ? "opacity-0 scale-95" : "opacity-100 scale-100", // Fade and scale in
-          currentStage > 2 ? "opacity-0" : "" // Fade out for next stage
+          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-all duration-700 w-80",
+          currentStage === 2 ? "opacity-100 scale-100" : "opacity-0 scale-95"
         )}
-        style={{ perspective: '1500px' }}
       >
-        {/* Left cube */}
-        <div 
-          className={cn(
-            "preserve-3d absolute transition-all duration-700",
-            currentStage >= 2 ? "left-0 opacity-100" : "left-1/4 opacity-0"
-          )}
-          style={{
-            width: '40%',
-            height: '80%',
-            top: '10%',
-            transform: currentStage >= 2 
-              ? 'translateZ(-30px) rotateY(-10deg) rotateX(5deg)' 
-              : 'translateZ(0) rotateY(0deg) rotateX(0deg)'
-          }}
-        >
-          <img 
-            src="/lovable-uploads/7d2d37f8-51b8-440f-9bff-3950e147d21b.png" 
-            alt="Left Cube" 
-            className="w-full h-full object-contain"
-          />
-        </div>
-        
-        {/* Right cube */}
-        <div 
-          className={cn(
-            "preserve-3d absolute transition-all duration-700", 
-            currentStage >= 2 ? "right-0 opacity-100" : "right-1/4 opacity-0"
-          )}
-          style={{
-            width: '40%',
-            height: '80%',
-            top: '10%',
-            transform: currentStage >= 2 
-              ? 'translateZ(-30px) rotateY(10deg) rotateX(5deg)' 
-              : 'translateZ(0) rotateY(0deg) rotateX(0deg)'
-          }}
-        >
-          <img 
-            src="/lovable-uploads/31baaf72-af33-43f8-8c0b-5d9868525b15.png" 
-            alt="Right Cube" 
-            className="w-full h-full object-contain"
-          />
-        </div>
+        <img 
+          src="/lovable-uploads/9670af23-d17c-4289-9ddc-9fe4b99b4d4e.png" 
+          alt="Cubes" 
+          className="w-full object-contain"
+        />
       </div>
 
-      {/* 3D cubes with Hebrew letters - stage 3 */}
+      {/* Cubes with Hebrew letters - stage 3 */}
       <div 
         className={cn(
-          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-80 transition-opacity duration-700",
+          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700 w-80",
           currentStage === 3 ? "opacity-100" : "opacity-0"
         )}
-        style={{ perspective: '1500px' }}
       >
-        {/* Left cube with letters */}
-        <div 
-          className="preserve-3d absolute left-0 top-[10%] transition-all duration-700"
-          style={{
-            width: '40%',
-            height: '80%',
-            transform: 'translateZ(-30px) rotateY(-10deg) rotateX(5deg)'
-          }}
-        >
-          <img 
-            src="/lovable-uploads/7cc77a04-4aa2-446b-b050-4757c8449cbf.png" 
-            alt="Left Cube with Letters" 
-            className="w-full h-full object-contain"
-          />
-        </div>
-        
-        {/* Right cube with letters */}
-        <div 
-          className="preserve-3d absolute right-0 top-[10%] transition-all duration-700"
-          style={{
-            width: '40%',
-            height: '80%',
-            transform: 'translateZ(-30px) rotateY(10deg) rotateX(5deg)'
-          }}
-        >
-          <img 
-            src="/lovable-uploads/21ea29f6-582c-4c40-8e4c-90a422143510.png" 
-            alt="Right Cube with Letters" 
-            className="w-full h-full object-contain"
-          />
-        </div>
+        <img 
+          src="/lovable-uploads/d8691458-b31a-4864-aa7b-764e3b08a230.png" 
+          alt="Cubes with Hebrew Letters" 
+          className="w-full object-contain"
+        />
       </div>
     </div>
   );
