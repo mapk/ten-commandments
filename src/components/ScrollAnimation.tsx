@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useScrollAnimation } from '@/hooks/use-scroll-animation';
@@ -21,6 +22,7 @@ const ScrollAnimation: React.FC = () => {
 
   return (
     <div ref={containerRef} className="relative w-80" style={{ perspective: '1500px' }}>
+      {/* Initial square */}
       <div 
         className={cn(
           "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 w-80",
@@ -34,10 +36,12 @@ const ScrollAnimation: React.FC = () => {
         />
       </div>
 
+      {/* Split square - stage 1 */}
       <div 
         className={cn(
-          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500 w-80",
-          currentStage === 1 ? "opacity-100" : "opacity-0"
+          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-all duration-500 w-80",
+          currentStage === 1 ? "opacity-100" : "opacity-0",
+          currentStage > 1 ? "scale-90" : "scale-100" // Scale down as it transitions out
         )}
       >
         <img 
@@ -47,19 +51,28 @@ const ScrollAnimation: React.FC = () => {
         />
       </div>
 
+      {/* 3D cubes - stage 2 */}
       <div 
         className={cn(
-          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-80 transition-opacity duration-500",
-          currentStage === 2 ? "opacity-100" : "opacity-0"
+          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-80 transition-all duration-700",
+          currentStage < 2 ? "opacity-0 scale-95" : "opacity-100 scale-100", // Fade and scale in
+          currentStage > 2 ? "opacity-0" : "" // Fade out for next stage
         )}
         style={{ perspective: '1500px' }}
       >
+        {/* Left cube */}
         <div 
-          className="preserve-3d absolute left-1/2 top-0 w-40 h-80 origin-right transition-transform duration-500"
+          className={cn(
+            "preserve-3d absolute transition-all duration-700",
+            currentStage >= 2 ? "left-0 opacity-100" : "left-1/4 opacity-0"
+          )}
           style={{
+            width: '40%',
+            height: '80%',
+            top: '10%',
             transform: currentStage >= 2 
-              ? 'translateX(-150px) translateZ(-50px) rotateY(-45deg) rotateX(15deg)' 
-              : 'translateX(0) translateZ(0) rotateY(0deg) rotateX(0deg)'
+              ? 'translateZ(-30px) rotateY(-10deg) rotateX(5deg)' 
+              : 'translateZ(0) rotateY(0deg) rotateX(0deg)'
           }}
         >
           <img 
@@ -69,12 +82,19 @@ const ScrollAnimation: React.FC = () => {
           />
         </div>
         
+        {/* Right cube */}
         <div 
-          className="preserve-3d absolute left-1/2 top-0 w-40 h-80 origin-left transition-transform duration-500"
+          className={cn(
+            "preserve-3d absolute transition-all duration-700", 
+            currentStage >= 2 ? "right-0 opacity-100" : "right-1/4 opacity-0"
+          )}
           style={{
+            width: '40%',
+            height: '80%',
+            top: '10%',
             transform: currentStage >= 2 
-              ? 'translateX(150px) translateZ(-50px) rotateY(45deg) rotateX(15deg)' 
-              : 'translateX(0) translateZ(0) rotateY(0deg) rotateX(0deg)'
+              ? 'translateZ(-30px) rotateY(10deg) rotateX(5deg)' 
+              : 'translateZ(0) rotateY(0deg) rotateX(0deg)'
           }}
         >
           <img 
@@ -85,19 +105,21 @@ const ScrollAnimation: React.FC = () => {
         </div>
       </div>
 
+      {/* 3D cubes with Hebrew letters - stage 3 */}
       <div 
         className={cn(
-          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-80 transition-opacity duration-500",
+          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-80 transition-opacity duration-700",
           currentStage === 3 ? "opacity-100" : "opacity-0"
         )}
         style={{ perspective: '1500px' }}
       >
+        {/* Left cube with letters */}
         <div 
-          className="preserve-3d absolute left-1/2 top-0 w-40 h-80 origin-right transition-transform duration-500"
+          className="preserve-3d absolute left-0 top-[10%] transition-all duration-700"
           style={{
-            transform: currentStage >= 3 
-              ? 'translateX(-150px) translateZ(-50px) rotateY(-45deg) rotateX(15deg)' 
-              : 'translateX(0) translateZ(0) rotateY(0deg) rotateX(0deg)'
+            width: '40%',
+            height: '80%',
+            transform: 'translateZ(-30px) rotateY(-10deg) rotateX(5deg)'
           }}
         >
           <img 
@@ -107,12 +129,13 @@ const ScrollAnimation: React.FC = () => {
           />
         </div>
         
+        {/* Right cube with letters */}
         <div 
-          className="preserve-3d absolute left-1/2 top-0 w-40 h-80 origin-left transition-transform duration-500"
+          className="preserve-3d absolute right-0 top-[10%] transition-all duration-700"
           style={{
-            transform: currentStage >= 3 
-              ? 'translateX(150px) translateZ(-50px) rotateY(45deg) rotateX(15deg)' 
-              : 'translateX(0) translateZ(0) rotateY(0deg) rotateX(0deg)'
+            width: '40%',
+            height: '80%',
+            transform: 'translateZ(-30px) rotateY(10deg) rotateX(5deg)'
           }}
         >
           <img 
