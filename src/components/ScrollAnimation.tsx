@@ -59,7 +59,7 @@ const ScrollAnimation: React.FC = () => {
         )}
       >
         <img 
-          src="/lovable-uploads/9670af23-d17c-4289-9ddc-9fe4b99b4d4e.png" 
+          src="/lovable-uploads/34d3d763-3a1d-47ef-b4d5-ec3fadf8a178.png" 
           alt="Cubes" 
           className="w-full object-contain"
         />
