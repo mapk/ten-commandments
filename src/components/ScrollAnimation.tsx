@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useScrollAnimation } from '@/hooks/use-scroll-animation';
@@ -9,11 +8,11 @@ const ScrollAnimation: React.FC = () => {
   const [currentStage, setCurrentStage] = useState(0);
   
   useEffect(() => {
-    if (scrollProgress < 0.2) {
+    if (scrollProgress < 0.35) {
       setCurrentStage(0); // Initial square
-    } else if (scrollProgress < 0.5) {
+    } else if (scrollProgress < 0.6) {
       setCurrentStage(1); // Split square
-    } else if (scrollProgress < 0.8) {
+    } else if (scrollProgress < 0.85) {
       setCurrentStage(2); // Cubes (without letters)
     } else {
       setCurrentStage(3); // Cubes with Hebrew letters
