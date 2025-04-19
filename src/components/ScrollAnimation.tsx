@@ -13,7 +13,7 @@ const ScrollAnimation: React.FC = () => {
     } else if (scrollProgress < 0.7) {
       setCurrentStage(1); // Split square
     } else {
-      setCurrentStage(2); // Cubes with Hebrew letters (now stage 2 instead of 3)
+      setCurrentStage(2); // Cubes with Hebrew letters
     }
   }, [scrollProgress]);
 
