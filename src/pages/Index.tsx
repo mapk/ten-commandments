@@ -1,9 +1,30 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import ScrollAnimation from "@/components/ScrollAnimation";
+import { useScrollAnimation } from "@/hooks/use-scroll-animation";
 
 const Index = () => {
+  const { scrollProgress } = useScrollAnimation();
+  const [backgroundColor, setBackgroundColor] = useState<string>("#261616"); // Start with dark-red
+
+  useEffect(() => {
+    if (scrollProgress < 0.15) {
+      setBackgroundColor("#261616"); // dark-red
+    } else if (scrollProgress < 0.35) {
+      // Interpolate between dark-red and red
+      const redValue = Math.floor(
+        94 + ((scrollProgress - 0.15) * (250 - 94)) / 0.7 // Change to 0.7 for a smoother transition
+      );
+      setBackgroundColor(`rgb(${redValue}, 40, 40)`); // Interpolated color
+    } else {
+      setBackgroundColor("#FD5466"); // red
+    }
+  }, [scrollProgress]);
+
   return (
-    <div className="min-h-[400vh] bg-dark-red flex flex-col">
+    <div
+      className="min-h-[400vh] flex flex-col"
+      style={{ backgroundColor, transition: "background-color 0.5s ease" }}
+    >
       {/* First section with instruction */}
       <div className="h-screen flex flex-col items-center justify-center text-light-red">
         <h1 className="text-5xl text-blue text-center mb-8 font-light tracking-wide gothic-text">
