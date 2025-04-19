@@ -1,4 +1,3 @@
-
 import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useScrollAnimation } from '@/hooks/use-scroll-animation';
@@ -19,7 +18,7 @@ const ScrollAnimation: React.FC = () => {
   }, [scrollProgress]);
 
   return (
-    <div ref={containerRef} className="relative w-80" style={{ perspective: '1500px' }}>
+    <div ref={containerRef} className="relative w-96" style={{ perspective: '1500px' }}>
       {/* Initial square */}
       <div 
         className={cn(
@@ -52,7 +51,7 @@ const ScrollAnimation: React.FC = () => {
       {/* Cubes with Hebrew letters - now stage 2 */}
       <div 
         className={cn(
-          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700 w-80",
+          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700 w-96",
           currentStage === 2 ? "opacity-100" : "opacity-0"
         )}
       >
