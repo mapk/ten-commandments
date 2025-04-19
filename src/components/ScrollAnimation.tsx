@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useScrollAnimation } from '@/hooks/use-scroll-animation';
@@ -10,12 +11,10 @@ const ScrollAnimation: React.FC = () => {
   useEffect(() => {
     if (scrollProgress < 0.35) {
       setCurrentStage(0); // Initial square
-    } else if (scrollProgress < 0.6) {
+    } else if (scrollProgress < 0.7) {
       setCurrentStage(1); // Split square
-    } else if (scrollProgress < 0.85) {
-      setCurrentStage(2); // Cubes (without letters)
     } else {
-      setCurrentStage(3); // Cubes with Hebrew letters
+      setCurrentStage(2); // Cubes with Hebrew letters (now stage 2 instead of 3)
     }
   }, [scrollProgress]);
 
@@ -40,7 +39,7 @@ const ScrollAnimation: React.FC = () => {
         className={cn(
           "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-all duration-500 w-80",
           currentStage === 1 ? "opacity-100" : "opacity-0",
-          currentStage > 1 ? "scale-90" : "scale-100" // Scale down as it transitions out
+          currentStage > 1 ? "scale-90" : "scale-100"
         )}
       >
         <img 
@@ -50,25 +49,11 @@ const ScrollAnimation: React.FC = () => {
         />
       </div>
 
-      {/* Cubes (without letters) - stage 2 */}
-      <div 
-        className={cn(
-          "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-all duration-700 w-80",
-          currentStage === 2 ? "opacity-100 scale-100" : "opacity-0 scale-95"
-        )}
-      >
-        <img 
-          src="/lovable-uploads/34d3d763-3a1d-47ef-b4d5-ec3fadf8a178.png" 
-          alt="Cubes" 
-          className="w-full object-contain"
-        />
-      </div>
-
-      {/* Cubes with Hebrew letters - stage 3 */}
+      {/* Cubes with Hebrew letters - now stage 2 */}
       <div 
         className={cn(
           "absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 transition-opacity duration-700 w-80",
-          currentStage === 3 ? "opacity-100" : "opacity-0"
+          currentStage === 2 ? "opacity-100" : "opacity-0"
         )}
       >
         <img 
