@@ -6,22 +6,18 @@ Code lives in `/Users/mapk/Sites/ten-commandments`. The Cursor folder `ten-comma
 
 ## Branch
 
-Checked 8 Dec 2026, about 19:53 PT. Work continues on `main`.
+Checked 9 Dec 2026. Story work is on `laws-and-numbering`, pull request #6. That branch is cut from `origin/main` after the readme merge (`ee0fd8e`).
 
-| | |
-| --- | --- |
-| HEAD | `main` at `5306970`, same commit as `origin/main` |
-| Scene | `4a96bd5` “Add 3D tablet scroll story”, merged in `5306970` |
+Local `main` was left behind: one unpushed handoff commit, and missing the four readme commits now on `origin/main`. Do not commit new story work onto that local `main`. Cut from `origin/main` or continue `laws-and-numbering`.
 
-`readme` (`8ac2bc5`, tracking `origin/readme`) is three commits ahead of `main`. Those commits do not touch `src/` or `CLAUDE.md`:
+The readme commits do not touch `src/` or `CLAUDE.md`:
 
 1. `502cc29` Rewrite README with story overview, setup, and file map
 2. `71e90b3` Rename package and page metadata to Ten Commandments
 3. `8ac2bc5` Remove Lovable gptengineer script
+4. `ee0fd8e` Merge pull request #5
 
-`readme` is only for more README, package, or `index.html` cleanup. Further animation work stays on `main` or a branch cut from it.
-
-Other local branches, older, not this work: `bg-change`, `font-grenze`, `scroll-images`.
+Other local branches, older, not this work: `bg-change`, `font-grenze`, `scroll-images`, `readme`.
 
 ## Run
 
@@ -45,12 +41,12 @@ The play clock is a `setInterval` (32ms), not `requestAnimationFrame`. The embed
 
 ## What the page does
 
-1. Load and refresh land on the hero. `history.scrollRestoration = "manual"`. Until the opening finishes, wheel, touch, and scroll keys are cancelled, and overflow is hidden. A stray scroll position is pinned back to 0. That pin does not run while the arrow is seeking or playing, and it does not run after the story is done.
+1. Load and refresh land on the hero. `history.scrollRestoration = "manual"`. The Hebrew lines type on in reading order: right column top to bottom, then the left, each line right to left. Until the opening finishes, wheel, touch, and scroll keys are cancelled, and overflow is hidden. A stray scroll position is pinned back to 0. That pin does not run while the arrow is seeking or playing, and it does not run after the story is done. A structure-menu jump sets `storyPlay.done` and clears the overflow lock. The opening interval must bail once `done` is set, or the clock keeps running after the jump.
 2. The hero arrow is the only way to start. It eases the page down to the closed block (`easeOutCubic`, 480ms). The hero does not fade. The canvas stays sticky. It is not lifted to `position: fixed` over the hero.
 3. On arrival the block plays on a clock and is not scrubbed: a short hold, a fast crack, the split at the pace below, then the letters. See the clock table.
 4. When the letters rest, scroll unlocks in both directions. Scrolling up returns to the hero. The tablets stay at the letter stop (progress stays `1`). Scrolling down runs the later beats.
 5. Back on the hero, the arrow plays the opening again from a closed block. Clicking during a play does nothing.
-6. `prefers-reduced-motion` jumps straight to the letter stop. The later scroll beats still scrub. Reduced motion shows the physical column and the numbering chart at once.
+6. `prefers-reduced-motion` shows the hero lines at once and jumps straight to the letter stop. The later scroll beats still scrub. Reduced motion shows the physical column, the numbering chart, and the final stat numbers at once. It still hides the relate text below the diagram rail.
 
 Background: `#261616` at the hero, `#FD5466` once the closed block is centered (one viewport). Smoothstep on all three channels. No CSS transition on that color. As `#numbering` enters, the field shifts toward `#00C4E0`. That must stay off the face cyan `#00E5FF`, or the cyan sides disappear.
 
@@ -85,13 +81,27 @@ Apart starts once scroll passes `#tablet-track`. Distance is `0.7 * innerHeight`
 
 An ink mouse (`#1A100E`, 28×44) sits at the letter stop. Its wheel travels down. It fades across the first 22% of the apart distance. It must not show on the hero (`after` has to be near 0, not merely `<= 2`).
 
-`PhysicalTablets` is a narrow column, `relative z-0`, so the tablets can paint over the text when they return to center. Blocks fade and rise as they hit the reading line and fade as they leave the top. Stat numbers are `text-[8.25rem]`. Do not shrink them. Mohs follows paragraph 0. Size and weight follow paragraph 1.
+`PhysicalTablets` is a narrow column, `relative z-0`, so the tablets can paint over the text when they return to center. Blocks fade and rise as they hit the reading line and fade as they leave the top. Stat numbers are `text-[8.25rem]`. Do not shrink them. Mohs follows paragraph 0. Size and weight follow paragraph 1. Those numbers count up from 0 once, over 1100ms, when the element top crosses `0.9vh` (`CountRun` gate `screen`). `CountDigit` reserves the final width so the line does not jump. Reduced motion shows the final number.
 
 Dimension lines are white IBM Plex Mono, length only, on the right tablet, while `[data-dimensions]` is in the reading band and gather is still under 0.02. Height 18 is on the outer cyan edge. Depth 9 sits in the midpoint gap. No witness lines, no end ticks.
 
 When the last physical block scrolls up, gather closes the pair back to the letter-stop pose (hinges stay open, scale stays 1). Smaller numbers pop: left stone 1–5 (ו ז ח ט י), then right stone 6–10 (א ב ג ד ה). Then the pair lifts off (`exit` from gather 0.72). An `h-[80vh]` spacer sits between the column and the chart so the title arrives as the tablets leave.
 
-`Numbering` is not scrubbed. An `IntersectionObserver` at threshold 0.82 waits 1100ms, then a clock plays. Title and intro sit alone, then scale to 0.64 and fade over 780ms while the grid flips by column, left to right. After the grid is complete, the legend and the commandments flip in together from the top. Panels are `h-9 w-9`. The grid is centered with `minmax(0,1fr) auto minmax(0,1fr)`. Commandments on the right, key on the left. Column letters and legend marks use Frank Ruhl, not gothic. The chart plays once per mount. Replaying the hero arrow does not replay the chart.
+`Numbering` scrubs. Progress is `-root.top / (offsetHeight - innerHeight)` across `h-[320vh]`. Title and intro sit alone, then scale down and fade while the grid flips by column, left to right. Headers and the legend flip at progress `0.22`. Commandment lines flip from `0.66`. The board is `h-3/5 w-1/3`, centered in the sticky frame. Column marks are T, R, LXX, P, L, A, C at `text-sm`, not rotated. The legend sits `absolute right-full` (`mr-6`) and spells the marks out. Commandment lines are gothic `text-2xl leading-tight`. The text column has `pl-10` on top of the board `gap-x-2`. Panels fill the row. `gap-y-1.5` only. Do not add vertical padding or a larger row gap inside this height. That shrinks the bars. Grow `h-3/5` if the panels need to be taller. After the grid is ready, pointer movement nudges the panels. Reduced motion shows the board at once. Scrolling back reverses the flips.
+
+## Laws
+
+After the chart, `#tablet-return` is `TABLET_RETURN_HEIGHT` (`1340vh`). Shared distances in `src/lib/tablet-return.ts`: reentry 2 viewports, diagram 2.4, spread 1, relate 7. Do not retune one caller. `RELATE_TOP` is `625vh`. `LAWS_CHAPTER` lights the first menu icon. `LAWS_JUMP` is where that icon scrolls.
+
+`LoveDiagram` is `fixed inset-0 z-[3]`, pointer-events none. It reads `readTabletReturn`. Opacity is `1 - span(depart, 0, 0.36)`, so the diagram is gone before the tablets slide home. Lower box fill stays `#261616`, or the relate text shows through the box. It sets `--diagram-rail-y` and dispatches `diagram-rail`.
+
+`RelateLaws` is z-2, `max-w-[34rem]`, cyan `#00E5FF`, Frank Ruhl, `text-lg leading-6 text-justify`. The mask fades the top `10vh` of the viewport and the `10vh` into the rail, and hides everything below the rail. `pb-[50vh]` must not delay the exit: `readDepart` subtracts that padding. Quotes are white gothic at the body size. Do not bump them to `text-3xl`. Red ruled headings are gothic `text-2xl leading-tight`. The gap above each rule is `space-y-4` plus `pt-4` (2rem). Do not nest another `space-y-*` on those blocks. The Sinai note is Frank Ruhl `text-lg text-red text-justify`, not gothic. Relate figures (`6:5`, `19:18`, `3,000,000+`) use `CountRun` gate `rail` and wait for `--diagram-rail-y`.
+
+Depart 0 when the article bottom (minus padding) is at `0.9vh`. Depart 1 when it is at `0.06vh`. Tablet close is `smoothstep((depart - 0.38) / 0.62)`. Effective spread is the opened spread times `1 - close`. Scrolling back restores the spread and the diagram.
+
+`#commandments-horizontal` and `#commandments-vertical` are empty `h-screen` landings so the menu has somewhere to go. Do not invent their copy.
+
+`StructureNav` renders first in `Index`. Inline style `{ position: "fixed", top: 16, right: 16, left: "auto", zIndex: 40 }` and `dir="ltr"`. Icons are 16px (`h-4 w-4`), white, `gap-2`. Active `opacity-100`, inactive `opacity-35`. None are active on the hero, or once depart is at least `0.92` and the next chapter has not crossed `0.45vh`. A click calls `releaseStory` before scrolling. Horizontal and vertical scroll to those section ids. Laws scrolls to the dock top plus `innerHeight * LAWS_JUMP`.
 
 ## Locked choices
 
@@ -99,16 +109,21 @@ One object the whole time. Halves hinge on the outer edges. No PNG crossfade, no
 
 Numbers on the stones are 1–10 only, after the physical column. Commandment sentences stay on the chart.
 
-Rejected and should stay gone: scroll slowdown / a read-rate, apart yaw that flattens the faces, dimension witness lines and end ticks, parking and shrinking the tablets at the top of the screen, scrubbing the numbering chart, a legend that arrives after the commandments, 64px chart cells.
+Rejected and should stay gone: scroll slowdown / a read-rate, apart yaw that flattens the faces, dimension witness lines and end ticks, parking and shrinking the tablets at the top of the screen, a one-shot numbering clock, a full-bleed numbering chart, angled column headings, a legend that arrives after the commandments, 64px chart cells, row gap that shrinks the numbering panels.
 
 ## Files
 
-- `src/pages/Index.tsx` — hero, lock, arrow, play clock, background
+- `src/pages/Index.tsx` — hero, lock, arrow, play clock, background, structure menu
 - `src/lib/story-play.ts` — `seeking`, `active`, `done`, `progress`
-- `src/components/ScrollAnimation.tsx` — sticky canvas, apart, gather, letter-stop arrow
+- `src/lib/tablet-return.ts` — shared reentry, diagram, spread, depart
+- `src/components/ScrollAnimation.tsx` — sticky canvas, apart, gather, letter-stop mouse, laws dock
 - `src/components/TabletFold.tsx` — cube, hinges, crack, letters, numbers, dimension lines
 - `src/components/PhysicalTablets.tsx` — column and stats
-- `src/components/Numbering.tsx` — chart, commandments, key
+- `src/components/Numbering.tsx` — centered chart, abbreviations, legend, commandment lines
+- `src/components/LoveDiagram.tsx` — 613 diagram
+- `src/components/RelateLaws.tsx` — laws column
+- `src/components/StructureNav.tsx` — three upper-right icons
+- `src/components/CountRun.tsx` — count-up for stat numbers
 - `src/hooks/use-scroll-animation.tsx` — background progress only. Do not drive the scene with a second instance.
 - `CLAUDE.md` — the spec to keep in sync if the sequence changes
 - `public/fonts/FrankRuhlLibre-Bold.ttf` — 3D letters and stone numbers
@@ -122,5 +137,8 @@ Rejected and should stay gone: scroll slowdown / a read-rate, apart yaw that fla
 - A fade of the hero, and a `fixed` canvas over the hero, hid the scroll down to the block. The arrow must move `window.scrollY`.
 - One smoothstep across the whole block play made the crack and the letters feel linear and slow. Timing is per beat now.
 - The physical column was `z-10` and covered the tablets when they returned to center. It is `z-0`.
-- Gothic at the chart’s column size read as symbols. Those marks are Frank Ruhl.
+- Gothic at the chart’s column size read as symbols. Those marks are Frank Ruhl. The commandment sentences are gothic `text-2xl`.
 - `window.scrollTo` from script does not always notify listeners. The play clock dispatches `scroll` and `story-play`.
+- `fixed right-5 top-5` on the structure menu rendered in normal flow at the upper left. The placement is an inline style.
+- Cyan at `opacity-35` still looked lit. The icons are white. `opacity-100` is the active one. The hero shows none active.
+- Adding `gap-y-3` and `py-1.5` inside the `h-1/3` board made the numbering panels shorter. Height has to grow (`h-3/5`) and the panels have to fill the row.
