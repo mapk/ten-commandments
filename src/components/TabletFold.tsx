@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Line, Text } from "@react-three/drei";
-import { Quaternion, Vector3, type Group } from "three";
+import { Color, Quaternion, Vector3, type Group, type Material } from "three";
 import { storyPlay } from "@/lib/story-play";
 
 const INK = "#1A100E";
@@ -39,6 +39,47 @@ const RIGHT_LETTERS = ["א", "ב", "ג", "ד", "ה"];
 const LEFT_LETTERS = ["ו", "ז", "ח", "ט", "י"];
 const RIGHT_NUMBERS = ["6", "7", "8", "9", "10"];
 const LEFT_NUMBERS = ["1", "2", "3", "4", "5"];
+const LEFT_VERSES = [
+  "I am the LORD thy God.",
+  "Thou shalt have no other gods before me. Thou shalt not make unto thee any graven image.",
+  "Thou shalt not take the name of the LORD thy God in vain.",
+  "Remember the sabbath day, to keep it holy.",
+  "Honor father and mother.",
+];
+const RIGHT_VERSES = [
+  "Thou shalt not murder.",
+  "Thou shalt not commit adultery.",
+  "Thou shalt not steal.",
+  "Thou shalt not bear false witness against thy neighbor.",
+  "Thou shalt not covet thy neighbor’s house, wife, servants, animals, or anything else.",
+];
+const VERSE_FONT = 0.108;
+const VERSE_LEADING = 1.08;
+
+const stackVerseY = (counts: number[]) => {
+  const heights = counts.map((count) => count * VERSE_FONT * VERSE_LEADING);
+  const gap = 0.05;
+  const total = heights.reduce((sum, height) => sum + height, 0) + gap * (heights.length - 1);
+  let cursor = total / 2;
+  return heights.map((height) => {
+    const center = cursor - height / 2;
+    cursor -= height + gap;
+    return Math.round(center * 1000) / 1000;
+  });
+};
+
+const LEFT_VERSE_Y = stackVerseY([1, 5, 3, 2, 1]);
+const RIGHT_VERSE_Y = stackVerseY([1, 2, 1, 3, 4]);
+const HALF_CORNERS: [number, number, number][] = [
+  [0, HEIGHT / 2, 0.05],
+  [0, -HEIGHT / 2, DEPTH],
+  [FACE_W, HEIGHT / 2, DEPTH / 2],
+  [FACE_W, -HEIGHT / 2, DEPTH / 2],
+  [HALF_W, HEIGHT / 2, DEPTH],
+  [HALF_W, -HEIGHT / 2, 0.02],
+  [HALF_W + DEPTH * 0.55, HEIGHT / 2, DEPTH / 2],
+  [HALF_W + DEPTH * 0.55, -HEIGHT / 2, DEPTH / 2],
+];
 
 const CRACK_POINTS: [number, number][] = [
   [0, 1.18],
@@ -93,6 +134,7 @@ const SNAP_LINES = [
 type ProgressRef = { current: number };
 
 const scratch = new Vector3();
+const projectScratch = new Vector3();
 const scratchParentQuat = new Quaternion();
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -402,6 +444,56 @@ const Dimensions = ({ clock }: { clock: number }) => {
   );
 };
 
+const VerseFace = ({
+  lines,
+  ys,
+  onLine,
+}: {
+  lines: string[];
+  ys: number[];
+  onLine: (index: number, node: Group | null) => void;
+}) => (
+  <group>
+    {lines.map((line, index) => (
+      <group
+        key={line.slice(0, 20)}
+        ref={(node) => onLine(index, node)}
+        position={[0, ys[index], 0.05]}
+        visible={false}
+        scale={0.001}
+      >
+        <Text
+          font={GOTHIC}
+          fontWeight={400}
+          fontSize={VERSE_FONT}
+          maxWidth={1.52}
+          lineHeight={VERSE_LEADING}
+          textAlign="center"
+          anchorX="center"
+          anchorY="middle"
+          color="#FFFFFF"
+          position={[-0.008, -0.008, -0.001]}
+        >
+          {line}
+        </Text>
+        <Text
+          font={GOTHIC}
+          fontWeight={400}
+          fontSize={VERSE_FONT}
+          maxWidth={1.52}
+          lineHeight={VERSE_LEADING}
+          textAlign="center"
+          anchorX="center"
+          anchorY="middle"
+          color={INK}
+        >
+          {line}
+        </Text>
+      </group>
+    ))}
+  </group>
+);
+
 type HalfProps = {
   side: "left" | "right";
   ink?: boolean;
@@ -412,6 +504,10 @@ type HalfProps = {
   glyphOffset?: number;
   letters?: string[];
   numbers?: string[];
+  verses?: string[];
+  verseY?: number[];
+  verseOffset?: number;
+  verseRefs?: (index: number, node: Group | null) => void;
   dimClock?: number;
 };
 
@@ -425,6 +521,10 @@ const TabletHalf = ({
   glyphOffset = 0,
   letters = [],
   numbers = [],
+  verses,
+  verseY,
+  verseOffset = 0,
+  verseRefs,
   dimClock = -1,
 }: HalfProps) => {
   const isLeft = side === "left";
@@ -460,6 +560,9 @@ const TabletHalf = ({
                 glyphRef={(node) => glyphRefs?.(node, glyphOffset + index)}
               />
             ))}
+          {!ink && verses && verseY && verseRefs ? (
+            <VerseFace lines={verses} ys={verseY} onLine={(index, node) => verseRefs(verseOffset + index, node)} />
+          ) : null}
         </group>
       </group>
       {!ink && (
@@ -476,11 +579,13 @@ type SceneProps = {
   progressRef: ProgressRef;
   apartRef: ProgressRef;
   gatherRef: ProgressRef;
+  reentryRef: ProgressRef;
+  spreadRef: ProgressRef;
   dimensionsRef: ProgressRef;
   reduceMotionRef: ProgressRef;
 };
 
-export const TabletFold = ({ progressRef, apartRef, gatherRef, dimensionsRef, reduceMotionRef }: SceneProps) => {
+export const TabletFold = ({ progressRef, apartRef, gatherRef, reentryRef, spreadRef, dimensionsRef, reduceMotionRef }: SceneProps) => {
   const rootRef = useRef<Group>(null);
   const leftRef = useRef<Group>(null);
   const rightRef = useRef<Group>(null);
@@ -492,6 +597,8 @@ export const TabletFold = ({ progressRef, apartRef, gatherRef, dimensionsRef, re
   const rightInkPaleRef = useRef<Group>(null);
   const leftStrokeRef = useRef<Group>(null);
   const rightStrokeRef = useRef<Group>(null);
+  const verseLineRefs = useRef<(Group | null)[]>([]);
+  const strokeColorRef = useRef(INK);
   const crackRef = useRef<Group>(null);
   const snapRef = useRef<Group>(null);
   const barRefs = useRef<(Group | null)[]>([]);
@@ -527,13 +634,44 @@ export const TabletFold = ({ progressRef, apartRef, gatherRef, dimensionsRef, re
     const gather = shownGatherRef.current;
     const close = smoothstep(range(gather, 0, 0.34));
     const exit = smoothstep(range(gather, 0.72, 1));
+    const reentry = reentryRef.current;
+    const parkT = smoothstep(range(reentry, 0, 0.03));
+    const lowerT = smoothstep(range(reentry, 0.03, 0.08));
+    const enterT = smoothstep(range(reentry, 0.08, 0.34));
+    const verseAt = (step: number) => {
+      const start = 0.4 + step * 0.056;
+      return smoothstep(range(reentry, start, start + 0.048));
+    };
     const spread = open * SPREAD;
     if (rootRef.current) {
       rootRef.current.rotation.x = (-12 * Math.PI) / 180;
       rootRef.current.rotation.z = wobble;
       rootRef.current.scale.setScalar(1);
-      rootRef.current.position.y = exit * 5.1;
+      rootRef.current.position.y = exit * (1 - lowerT) * 5.1;
     }
+    const spanScreen = (sign: number, hingeX: number, yaw: number) => {
+      let minX = Infinity;
+      let maxX = -Infinity;
+      const flip = sign < 0 ? 1 : -1;
+      for (const [localX, localY, localZ] of HALF_CORNERS) {
+        const sx = screenXOf(camera, size.width, hingeX, yaw, localX * flip, localY, localZ);
+        minX = Math.min(minX, sx);
+        maxX = Math.max(maxX, sx);
+      }
+      return { minX, maxX };
+    };
+    const parkHinge = (sign: number, restX: number, yaw: number) => {
+      let near = restX;
+      let far = restX + sign * 16;
+      for (let step = 0; step < 14; step += 1) {
+        const mid = (near + far) / 2;
+        const { minX, maxX } = spanScreen(sign, mid, yaw);
+        const cleared = sign < 0 ? maxX < -24 : minX > size.width + 24;
+        if (cleared) far = mid;
+        else near = mid;
+      }
+      return far;
+    };
     const poseHinge = (node: Group | null, sign: number) => {
       if (!node) return;
       const stopX = sign * (HALF_W + spread);
@@ -575,14 +713,35 @@ export const TabletFold = ({ progressRef, apartRef, gatherRef, dimensionsRef, re
         }
         solved = (inner + outer) / 2;
       }
-      const x = stopX + (solved - stopX) * apart * (1 - close);
+      const restX = stopX + (solved - stopX) * apart * (1 - close);
+      const restYaw = yawAt(restX);
+      const parked = parkT > 0.001 ? parkHinge(sign, restX, restYaw) : restX;
+      const home = restX + (parked - restX) * parkT * (1 - enterT);
+      const part = smoothstep(clamp(spreadRef.current, 0, 1));
+      const x = home + (solved - stopX) * part;
       node.position.x = x;
-      node.rotation.y = yawAt(x);
+      node.rotation.y = part > 0.001 ? yawAt(x) : parkT > 0.001 ? restYaw : yawAt(home);
     };
     poseHinge(leftRef.current, -1);
     poseHinge(leftInkRef.current, -1);
     poseHinge(rightRef.current, 1);
     poseHinge(rightInkRef.current, 1);
+
+    const strokeColor = reentry > 0.02 ? CYAN : INK;
+    if (strokeColor !== strokeColorRef.current) {
+      strokeColorRef.current = strokeColor;
+      const paintStroke = (node: Group | null) => {
+        node?.traverse((child) => {
+          const material = (child as { material?: Material | Material[] }).material;
+          const materials = Array.isArray(material) ? material : material ? [material] : [];
+          materials.forEach((entry) => {
+            if ("color" in entry && entry.color instanceof Color) entry.color.set(strokeColor);
+          });
+        });
+      };
+      paintStroke(leftInkRef.current);
+      paintStroke(rightInkRef.current);
+    }
 
     const showPale = open > 0.02;
     if (leftPaleRef.current) leftPaleRef.current.visible = showPale;
@@ -610,8 +769,9 @@ export const TabletFold = ({ progressRef, apartRef, gatherRef, dimensionsRef, re
       const step = index >= 5 ? index - 5 : index + 5;
       const slot = 0.032;
       const swap = smoothstep(range(gather, 0.38 + step * slot, 0.38 + step * slot + slot * 0.72));
+      const verse = verseAt(step);
       const letterAmount = written * (1 - swap);
-      const numberAmount = pop(swap);
+      const numberAmount = pop(swap) * (1 - verse);
       if (letter) {
         letter.visible = letterAmount > 0.02;
         letter.scale.setScalar(Math.max(letterAmount, 0.001));
@@ -622,6 +782,73 @@ export const TabletFold = ({ progressRef, apartRef, gatherRef, dimensionsRef, re
       }
       glyph.visible = letterAmount > 0.02 || (numberAmount > 0.02 && written > 0.02);
     });
+
+    verseLineRefs.current.forEach((node, step) => {
+      if (!node) return;
+      const verseScale = pop(verseAt(step));
+      node.visible = verseScale > 0.02;
+      node.scale.setScalar(Math.max(verseScale, 0.001));
+    });
+
+    rootRef.current?.updateWorldMatrix(true, true);
+    const publishAnchor = (name: string, node: Group | null, x: number, y: number) => {
+      if (!node) return;
+      projectScratch.set(x, y, 0.05);
+      node.updateWorldMatrix(true, false);
+      node.localToWorld(projectScratch);
+      projectScratch.project(camera);
+      const sx = (projectScratch.x * 0.5 + 0.5) * size.width;
+      const sy = (-projectScratch.y * 0.5 + 0.5) * size.height;
+      document.documentElement.style.setProperty(`--${name}-x`, sx.toFixed(1));
+      document.documentElement.style.setProperty(`--${name}-y`, sy.toFixed(1));
+    };
+    const borderY = HEIGHT / 2 + SHIFT_Y;
+    publishAnchor("tablet-left-top", leftPaleRef.current, DEPTH / 2, HEIGHT / 2);
+    publishAnchor("tablet-left-top-a", leftPaleRef.current, SHIFT_X, borderY);
+    publishAnchor("tablet-left-top-b", leftPaleRef.current, DEPTH + SHIFT_X, borderY);
+    publishAnchor("tablet-left-bottom", leftPaleRef.current, DEPTH / 2, -HEIGHT / 2);
+    publishAnchor("tablet-right-top", rightPaleRef.current, -DEPTH / 2, HEIGHT / 2);
+    publishAnchor("tablet-right-top-a", rightPaleRef.current, -DEPTH + SHIFT_X, borderY);
+    publishAnchor("tablet-right-top-b", rightPaleRef.current, SHIFT_X, borderY);
+    publishAnchor("tablet-right-bottom", rightPaleRef.current, -DEPTH / 2, -HEIGHT / 2);
+    const fov = "fov" in camera ? camera.fov : 28;
+    const visible = 2 * Math.tan((fov * Math.PI) / 360) * camera.position.length();
+    const strokePx = Math.max(2, (size.height / visible) * (18 / 1000) * HEIGHT);
+    document.documentElement.style.setProperty("--tablet-stroke", strokePx.toFixed(2));
+    const publishSpan = (name: string, node: Group | null) => {
+      if (!node) return;
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      node.updateWorldMatrix(true, true);
+      node.traverse((child) => {
+        const geometry = (child as { geometry?: { type?: string; boundingBox: { min: Vector3; max: Vector3 } | null; computeBoundingBox: () => void } }).geometry;
+        if (!geometry || geometry.type !== "PlaneGeometry") return;
+        if (!geometry.boundingBox) geometry.computeBoundingBox();
+        const box = geometry.boundingBox;
+        if (!box) return;
+        for (const x of [box.min.x, box.max.x]) {
+          for (const y of [box.min.y, box.max.y]) {
+            for (const z of [box.min.z, box.max.z]) {
+              projectScratch.set(x, y, z);
+              child.localToWorld(projectScratch);
+              projectScratch.project(camera);
+              const sx = (projectScratch.x * 0.5 + 0.5) * size.width;
+              const sy = (-projectScratch.y * 0.5 + 0.5) * size.height;
+              minX = Math.min(minX, sx);
+              maxX = Math.max(maxX, sx);
+              maxY = Math.max(maxY, sy);
+            }
+          }
+        }
+      });
+      if (!Number.isFinite(minX)) return;
+      document.documentElement.style.setProperty(`--${name}-min-x`, minX.toFixed(1));
+      document.documentElement.style.setProperty(`--${name}-max-x`, maxX.toFixed(1));
+      document.documentElement.style.setProperty(`--${name}-max-y`, maxY.toFixed(1));
+    };
+    publishSpan("tablet-left", leftRef.current);
+    publishSpan("tablet-right", rightRef.current);
 
     const armed = dimensionsRef.current > 0.5 && progress > 0.95 && gather < 0.02;
     if (!armed) {
@@ -667,6 +894,10 @@ export const TabletFold = ({ progressRef, apartRef, gatherRef, dimensionsRef, re
     glyphRefs.current[index] = node;
   };
 
+  const setVerseLine = (index: number, node: Group | null) => {
+    verseLineRefs.current[index] = node;
+  };
+
   return (
     <group ref={rootRef}>
       <TabletHalf
@@ -681,6 +912,10 @@ export const TabletFold = ({ progressRef, apartRef, gatherRef, dimensionsRef, re
         glyphOffset={5}
         letters={LEFT_LETTERS}
         numbers={LEFT_NUMBERS}
+        verses={LEFT_VERSES}
+        verseY={LEFT_VERSE_Y}
+        verseOffset={0}
+        verseRefs={setVerseLine}
       />
       <TabletHalf
         side="right"
@@ -694,6 +929,10 @@ export const TabletFold = ({ progressRef, apartRef, gatherRef, dimensionsRef, re
         glyphOffset={0}
         letters={RIGHT_LETTERS}
         numbers={RIGHT_NUMBERS}
+        verses={RIGHT_VERSES}
+        verseY={RIGHT_VERSE_Y}
+        verseOffset={5}
+        verseRefs={setVerseLine}
         dimClock={dimClock}
       />
       <group>

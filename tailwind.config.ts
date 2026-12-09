@@ -120,6 +120,11 @@ export default {
           "0%": { opacity: "0" },
           "100%": { opacity: "1" },
         },
+        "scroll-wheel": {
+          "0%": { transform: "translateY(0)", opacity: "1" },
+          "65%": { opacity: "1" },
+          "100%": { transform: "translateY(10px)", opacity: "0" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -129,6 +134,7 @@ export default {
         "reveal-cube-left": "reveal-cube 1s ease-out forwards",
         "reveal-cube-right": "reveal-cube 1s ease-out forwards",
         "fade-in": "fade-in 0.5s ease-out forwards",
+        "scroll-wheel": "scroll-wheel 1.35s ease-in infinite",
       },
       perspective: {
         "1000": "1000px",

@@ -83,7 +83,7 @@ Owned by `ScrollAnimation.tsx` after `storyPlay.done`. Canvas is `sticky top-0 h
 
 Apart starts once scroll passes `#tablet-track`. Distance is `0.7 * innerHeight`. Tablets slide until about 56px (`GAP_PX`) remains between the text and each tablet. Yaw is searched so the pale face keeps the letter-stop angle toward the camera. Do not add an extra atan2 yaw. Do not freeze yaw at 48° while translating. `OPEN_ANGLE` is 48°. `SPREAD` is 0.52.
 
-An ink arrow (`#1A100E`, 24×24) sits at the letter stop and fades across the first 22% of the apart distance. It must not show on the hero (`after` has to be near 0, not merely `<= 2`).
+An ink mouse (`#1A100E`, 28×44) sits at the letter stop. Its wheel travels down. It fades across the first 22% of the apart distance. It must not show on the hero (`after` has to be near 0, not merely `<= 2`).
 
 `PhysicalTablets` is a narrow column, `relative z-0`, so the tablets can paint over the text when they return to center. Blocks fade and rise as they hit the reading line and fade as they leave the top. Stat numbers are `text-[8.25rem]`. Do not shrink them. Mohs follows paragraph 0. Size and weight follow paragraph 1.
 

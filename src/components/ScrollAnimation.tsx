@@ -4,12 +4,17 @@ import { NoToneMapping, SRGBColorSpace } from "three";
 import { TabletFold } from "@/components/TabletFold";
 import PhysicalTablets from "@/components/PhysicalTablets";
 import Numbering from "@/components/Numbering";
+import LoveDiagram from "@/components/LoveDiagram";
+import RelateLaws from "@/components/RelateLaws";
 import { storyPlay } from "@/lib/story-play";
+import { RELATE_TOP, TABLET_RETURN_HEIGHT, readTabletReturn } from "@/lib/tablet-return";
 
 const ScrollAnimation = () => {
   const progressRef = useRef(0);
   const apartRef = useRef(0);
   const gatherRef = useRef(0);
+  const reentryRef = useRef(0);
+  const spreadRef = useRef(0);
   const dimensionsRef = useRef(0);
   const reduceMotionRef = useRef(0);
   const hintRef = useRef(0);
@@ -45,6 +50,9 @@ const ScrollAnimation = () => {
       } else {
         gatherRef.current = 0;
       }
+      const tabletReturn = readTabletReturn(reduceMotionRef.current > 0.5);
+      reentryRef.current = tabletReturn.reentry;
+      spreadRef.current = tabletReturn.spread;
 
       const fadeDistance = apartDistance * 0.22;
       const atLetters = storyPlay.done && after >= -1 && after <= 2;
@@ -92,6 +100,8 @@ const ScrollAnimation = () => {
             progressRef={progressRef}
             apartRef={apartRef}
             gatherRef={gatherRef}
+            reentryRef={reentryRef}
+            spreadRef={spreadRef}
             dimensionsRef={dimensionsRef}
             reduceMotionRef={reduceMotionRef}
           />
@@ -104,24 +114,34 @@ const ScrollAnimation = () => {
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
+          width="28"
+          height="44"
+          viewBox="0 0 28 44"
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="animate-bounce"
+          aria-hidden="true"
         >
-          <path d="M12 5v14" />
-          <path d="m19 12-7 7-7-7" />
+          <rect x="2" y="2" width="24" height="40" rx="12" />
+          <path d="M14 3.5v5" />
+          <g className="animate-scroll-wheel motion-reduce:animate-none">
+            <rect x="11.5" y="11" width="5" height="8" rx="2.5" fill="currentColor" stroke="none" />
+          </g>
         </svg>
       </div>
       <PhysicalTablets />
       <div className="h-[80vh]" aria-hidden="true" />
       <Numbering />
-      <div className="h-screen" aria-hidden="true" />
+      <div id="tablet-return" className="relative" style={{ height: TABLET_RETURN_HEIGHT }}>
+        <div className="absolute inset-x-0 z-[2] flex justify-center" style={{ top: RELATE_TOP }}>
+          <RelateLaws />
+        </div>
+      </div>
+      <LoveDiagram />
+      <section id="commandments-horizontal" className="h-screen" aria-label="Horizontal relationship" />
+      <section id="commandments-vertical" className="h-screen" aria-label="Vertical relationship" />
     </div>
   );
 };
