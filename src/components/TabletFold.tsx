@@ -79,6 +79,10 @@ const HALF_CORNERS: [number, number, number][] = [
   [HALF_W, -HEIGHT / 2, 0.02],
   [HALF_W + DEPTH * 0.55, HEIGHT / 2, DEPTH / 2],
   [HALF_W + DEPTH * 0.55, -HEIGHT / 2, DEPTH / 2],
+  [HALF_W, HEIGHT / 2, -DEPTH / 2],
+  [HALF_W, -HEIGHT / 2, -DEPTH / 2],
+  [0, HEIGHT / 2, -DEPTH / 2],
+  [0, -HEIGHT / 2, -DEPTH / 2],
 ];
 
 const CRACK_POINTS: [number, number][] = [
@@ -635,8 +639,10 @@ export const TabletFold = ({ progressRef, apartRef, gatherRef, reentryRef, sprea
     const close = smoothstep(range(gather, 0, 0.34));
     const exit = smoothstep(range(gather, 0.72, 1));
     const reentry = reentryRef.current;
-    const parkT = smoothstep(range(reentry, 0, 0.03));
-    const lowerT = smoothstep(range(reentry, 0.03, 0.08));
+    // Lift clears the top. The side park is at mid height, so the return never travels the top corners.
+    const offstage = reentry > 0.001;
+    const parkT = offstage ? 1 : 0;
+    const lowerT = offstage ? 1 : 0;
     const enterT = smoothstep(range(reentry, 0.08, 0.34));
     const verseAt = (step: number) => {
       const start = 0.4 + step * 0.056;
@@ -662,7 +668,7 @@ export const TabletFold = ({ progressRef, apartRef, gatherRef, reentryRef, sprea
     };
     const parkHinge = (sign: number, restX: number, yaw: number) => {
       let near = restX;
-      let far = restX + sign * 16;
+      let far = restX + sign * 24;
       for (let step = 0; step < 14; step += 1) {
         const mid = (near + far) / 2;
         const { minX, maxX } = spanScreen(sign, mid, yaw);
