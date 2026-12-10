@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from "react";
+import { CountDigit, CountRun } from "@/components/CountRun";
 
 const TITLE = "Physical tablets";
 
@@ -35,11 +36,15 @@ const MohsStat = () => (
   <figure>
     <StatRule>
       <figcaption className="gothic-text text-2xl leading-tight">Sapphire on the Mohs scale of Hardness</figcaption>
-      <p className="mt-1 flex items-center gap-3">
-        <span className={statNumberClass}>9</span>
-        <span className={statAsideClass}>out of</span>
-        <span className={statNumberClass}>10</span>
-      </p>
+      <CountRun values={[9, 10]} gate="screen" label="9 out of 10" className="mt-1 flex items-center gap-3">
+        {(n) => (
+          <>
+            <CountDigit value={n[0]} final={9} className={statNumberClass} />
+            <span className={statAsideClass}>out of</span>
+            <CountDigit value={n[1]} final={10} className={statNumberClass} />
+          </>
+        )}
+      </CountRun>
     </StatRule>
   </figure>
 );
@@ -49,13 +54,23 @@ const SizeStat = () => (
     <figure>
       <StatRule>
         <figcaption className="gothic-text text-2xl leading-tight">Dimensions of each tablet in inches</figcaption>
-        <div data-dimensions className="mt-2 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center">
-          <span className={`${statNumberClass} text-center`}>18</span>
-          <span className="gothic-text px-2 text-4xl">×</span>
-          <span className={`${statNumberClass} text-center`}>18</span>
-          <span className="gothic-text px-2 text-4xl">×</span>
-          <span className={`${statNumberClass} text-center`}>9</span>
-        </div>
+        <CountRun
+          values={[18, 18, 9]}
+          gate="screen"
+          label="18 tall, 18 wide, and 9 deep"
+          dimensions
+          className="mt-2 grid grid-cols-[1fr_auto_1fr_auto_1fr] items-center"
+        >
+          {(n) => (
+            <>
+              <CountDigit value={n[0]} final={18} className={`${statNumberClass} justify-self-center text-center`} />
+              <span className="gothic-text px-2 text-4xl">×</span>
+              <CountDigit value={n[1]} final={18} className={`${statNumberClass} justify-self-center text-center`} />
+              <span className="gothic-text px-2 text-4xl">×</span>
+              <CountDigit value={n[2]} final={9} className={`${statNumberClass} justify-self-center text-center`} />
+            </>
+          )}
+        </CountRun>
         <div className="mt-1 grid grid-cols-[1fr_auto_1fr_auto_1fr] text-center text-sm">
           <span>tall</span>
           <span className="px-2" aria-hidden="true" />
@@ -68,10 +83,14 @@ const SizeStat = () => (
     <figure>
       <StatRule>
         <figcaption className="gothic-text text-2xl leading-tight">Approximate weight of each tablet</figcaption>
-        <p className="mt-1 flex items-baseline gap-3">
-          <span className={statNumberClass}>145</span>
-          <span className={statAsideClass}>lbs.</span>
-        </p>
+        <CountRun values={[145]} gate="screen" label="145 pounds" className="mt-1 flex items-baseline gap-3">
+          {(n) => (
+            <>
+              <CountDigit value={n[0]} final={145} className={statNumberClass} />
+              <span className={statAsideClass}>lbs.</span>
+            </>
+          )}
+        </CountRun>
       </StatRule>
     </figure>
   </div>
