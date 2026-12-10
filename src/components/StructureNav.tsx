@@ -21,20 +21,26 @@ const releaseStory = () => {
   window.dispatchEvent(new Event("story-play"));
 };
 
+const scrollToStory = (top: number) => {
+  const destination = Math.max(0, top);
+  window.requestAnimationFrame(() => {
+    window.scrollTo(0, destination);
+    window.dispatchEvent(new Event("scroll"));
+  });
+};
+
 const jumpTo = (id: Chapter) => {
   releaseStory();
   const viewport = window.innerHeight;
   if (id === "laws") {
     const dock = document.getElementById("tablet-return");
     if (!dock) return;
-    const top = dock.getBoundingClientRect().top + window.scrollY + viewport * LAWS_JUMP;
-    window.scrollTo({ top, behavior: "smooth" });
+    scrollToStory(dock.getBoundingClientRect().top + window.scrollY + viewport * LAWS_JUMP);
     return;
   }
   const node = document.getElementById(id === "horizontal" ? "commandments-horizontal" : "commandments-vertical");
   if (!node) return;
-  const top = node.getBoundingClientRect().top + window.scrollY;
-  window.scrollTo({ top, behavior: "smooth" });
+  scrollToStory(node.getBoundingClientRect().top + window.scrollY);
 };
 
 const LawsIcon = () => (

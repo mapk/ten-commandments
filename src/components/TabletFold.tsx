@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Line, Text } from "@react-three/drei";
-import { Color, Quaternion, Vector3, type Group, type Material } from "three";
+import { Color, Quaternion, Vector3, type Group, type Material, type Object3D } from "three";
 import { storyPlay } from "@/lib/story-play";
 
 const INK = "#1A100E";
@@ -25,6 +25,7 @@ const ROOT_PITCH = (-12 * Math.PI) / 180;
 const COLUMN_PX = 34 * 16;
 const TEXT_INSET_PX = 24;
 const GAP_PX = 56;
+const PAIR_GAP_PX = 168;
 const FACE_W = HALF_W + 0.06;
 const INNER_EDGE: [number, number, number][] = [
   [FACE_W, HEIGHT / 2, DEPTH / 2],
@@ -585,11 +586,12 @@ type SceneProps = {
   gatherRef: ProgressRef;
   reentryRef: ProgressRef;
   spreadRef: ProgressRef;
+  pairRef: ProgressRef;
   dimensionsRef: ProgressRef;
   reduceMotionRef: ProgressRef;
 };
 
-export const TabletFold = ({ progressRef, apartRef, gatherRef, reentryRef, spreadRef, dimensionsRef, reduceMotionRef }: SceneProps) => {
+export const TabletFold = ({ progressRef, apartRef, gatherRef, reentryRef, spreadRef, pairRef, dimensionsRef, reduceMotionRef }: SceneProps) => {
   const rootRef = useRef<Group>(null);
   const leftRef = useRef<Group>(null);
   const rightRef = useRef<Group>(null);
@@ -724,9 +726,24 @@ export const TabletFold = ({ progressRef, apartRef, gatherRef, reentryRef, sprea
       const parked = parkT > 0.001 ? parkHinge(sign, restX, restYaw) : restX;
       const home = restX + (parked - restX) * parkT * (1 - enterT);
       const part = smoothstep(clamp(spreadRef.current, 0, 1));
-      const x = home + (solved - stopX) * part;
+      const pairT = clamp(pairRef.current, 0, 1);
+      const base = home + (solved - stopX) * part;
+      let x = base;
+      if (pairT > 0.001) {
+        const targetEdge = edgeAt(base) + sign * (PAIR_GAP_PX / 2) * pairT;
+        let inner = base;
+        let outer = base + sign * 4;
+        for (let step = 0; step < 14; step += 1) {
+          const mid = (inner + outer) / 2;
+          const edge = edgeAt(mid);
+          const passed = sign < 0 ? edge < targetEdge : edge > targetEdge;
+          if (passed) outer = mid;
+          else inner = mid;
+        }
+        x = (inner + outer) / 2;
+      }
       node.position.x = x;
-      node.rotation.y = part > 0.001 ? yawAt(x) : parkT > 0.001 ? restYaw : yawAt(home);
+      node.rotation.y = part > 0.001 || pairT > 0.001 ? yawAt(x) : parkT > 0.001 ? restYaw : yawAt(home);
     };
     poseHinge(leftRef.current, -1);
     poseHinge(leftInkRef.current, -1);
@@ -797,6 +814,53 @@ export const TabletFold = ({ progressRef, apartRef, gatherRef, reentryRef, sprea
     });
 
     rootRef.current?.updateWorldMatrix(true, true);
+    const publishVerse = (step: number, node: Group | null) => {
+      const key = `verse-${step}`;
+      if (!node?.visible) {
+        document.documentElement.style.setProperty(`--${key}-on`, "0");
+        return;
+      }
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+      node.updateWorldMatrix(true, true);
+      node.traverse((child) => {
+        const mesh = child as Object3D & {
+          isMesh?: boolean;
+          geometry?: { boundingBox: { min: Vector3; max: Vector3 } | null; computeBoundingBox: () => void };
+        };
+        if (!mesh.isMesh || !mesh.geometry) return;
+        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+        const box = mesh.geometry.boundingBox;
+        if (!box) return;
+        for (const x of [box.min.x, box.max.x]) {
+          for (const y of [box.min.y, box.max.y]) {
+            for (const z of [box.min.z, box.max.z]) {
+              projectScratch.set(x, y, z);
+              projectScratch.applyMatrix4(mesh.matrixWorld);
+              projectScratch.project(camera);
+              const sx = (projectScratch.x * 0.5 + 0.5) * size.width;
+              const sy = (-projectScratch.y * 0.5 + 0.5) * size.height;
+              minX = Math.min(minX, sx);
+              maxX = Math.max(maxX, sx);
+              minY = Math.min(minY, sy);
+              maxY = Math.max(maxY, sy);
+            }
+          }
+        }
+      });
+      if (!Number.isFinite(minX) || maxX - minX < 8) {
+        document.documentElement.style.setProperty(`--${key}-on`, "0");
+        return;
+      }
+      document.documentElement.style.setProperty(`--${key}-on`, "1");
+      document.documentElement.style.setProperty(`--${key}-min-x`, minX.toFixed(1));
+      document.documentElement.style.setProperty(`--${key}-max-x`, maxX.toFixed(1));
+      document.documentElement.style.setProperty(`--${key}-min-y`, minY.toFixed(1));
+      document.documentElement.style.setProperty(`--${key}-max-y`, maxY.toFixed(1));
+    };
+    verseLineRefs.current.forEach((node, step) => publishVerse(step, node));
     const publishAnchor = (name: string, node: Group | null, x: number, y: number) => {
       if (!node) return;
       projectScratch.set(x, y, 0.05);

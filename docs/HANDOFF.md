@@ -43,7 +43,7 @@ The play clock is a `setInterval` (32ms), not `requestAnimationFrame`. The embed
 
 The journal outline is `docs/ten-commandments-outline.pdf`. The standing map, with status and the unfinished copy, is the Outline section in `CLAUDE.md`. Do not invent chapters that are not on those pages.
 
-Built through the laws chapter (PDF pages 1, 2, 3 right, and 4). Next is page 5 left, “How the tablets relate, horizontally,” then page 5 right, “How the five principles relate, vertically.” Those two are the empty `#commandments-horizontal` and `#commandments-vertical` landings. Their copy is in the PDF. Do not write it until asked.
+Built through the laws chapter (PDF pages 1, 2, 3 right, and 4). Page 5 left has the arrow scroll: the tablets ease apart, then five red arrows draw top to bottom. The essay under those pairs is not on the page. Next copy is still that essay, then page 5 right, “How the five principles relate, vertically.” `#commandments-vertical` is an empty landing. Do not write it until asked.
 
 Evolution of Hebrew (PDF page 3, left: Pictographic, Paleo-Hebrew, DSS Hebrew, Modern Hebrew) is skipped on purpose. Do not build it. Numbering the ten, on the right of that same page, stays.
 
@@ -103,7 +103,7 @@ When the last physical block scrolls up, gather closes the pair back to the lett
 
 ## Laws
 
-After the chart, `#tablet-return` is `TABLET_RETURN_HEIGHT` (`1340vh`). Shared distances in `src/lib/tablet-return.ts`: reentry 2 viewports, diagram 2.4, spread 1, relate 7. Do not retune one caller. `RELATE_TOP` is `625vh`. `LAWS_CHAPTER` lights the first menu icon. `LAWS_JUMP` is where that icon scrolls.
+After the chart, `#tablet-return` is `TABLET_RETURN_HEIGHT` (`980vh`). Shared distances in `src/lib/tablet-return.ts`: reentry 2 viewports, diagram 2.4, spread 1, relate 3.4. The relate budget ends shortly after the column, so the arrow scroll is not sitting behind an empty run. Do not retune one caller. `RELATE_TOP` is `625vh`. `LAWS_CHAPTER` lights the first menu icon. `LAWS_JUMP` is where that icon scrolls.
 
 `LoveDiagram` is `fixed inset-0 z-[3]`, pointer-events none. It reads `readTabletReturn`. Opacity is `1 - span(depart, 0, 0.36)`, so the diagram is gone before the tablets slide home. Lower box fill stays `#261616`, or the relate text shows through the box. It sets `--diagram-rail-y` and dispatches `diagram-rail`.
 
@@ -111,9 +111,9 @@ After the chart, `#tablet-return` is `TABLET_RETURN_HEIGHT` (`1340vh`). Shared d
 
 Depart 0 when the article bottom (minus padding) is at `0.9vh`. Depart 1 when it is at `0.06vh`. Tablet close is `smoothstep((depart - 0.38) / 0.62)`. Effective spread is the opened spread times `1 - close`. Scrolling back restores the spread and the diagram.
 
-`#commandments-horizontal` and `#commandments-vertical` are empty `h-screen` landings so the menu has somewhere to go. Copy for both is on PDF page 5. Do not write it until asked, and do not invent lines that are not on that page.
+`#commandments-horizontal` is `700vh`. `readHorizontal` in `src/lib/tablet-return.ts` owns that scroll. The first viewport eases the tablets apart (`PAIR_GAP_PX` is 168, split across the two inner edges) and draws the five arrows in `CommandmentLinks`, top to bottom. `#FD5466`, a head on both ends. Straight when the paired lines share a height, bowed down when they do not. The next five viewports are the essays. `HorizontalEssay` slides one card up from below, holds it in the center, then sends it out the top, then the next card. The words write on with a CSS fade once that card is held. The fade is a clock. It does not scrub with scroll. `HorizontalTitle` fades in with the arrow scroll: “How the tablets relate horizontally”, gothic `text-5xl`, cyan, `max-w-[34rem] px-6`, sitting just above the stones. It fades out as the section leaves. `#commandments-vertical` is still an empty `h-screen`. Vertical copy is on PDF page 5. Do not write it until asked.
 
-`StructureNav` renders first in `Index`. Inline style `{ position: "fixed", top: 16, right: 16, left: "auto", zIndex: 40 }` and `dir="ltr"`. Icons are 16px (`h-4 w-4`), white, `gap-2`. Active `opacity-100`, inactive `opacity-35`. None are active on the hero, or once depart is at least `0.92` and the next chapter has not crossed `0.45vh`. A click calls `releaseStory` before scrolling. Horizontal and vertical scroll to those section ids. Laws scrolls to the dock top plus `innerHeight * LAWS_JUMP`.
+`StructureNav` renders first in `Index`. Inline style `{ position: "fixed", top: 16, right: 16, left: "auto", zIndex: 40 }` and `dir="ltr"`. Icons are 16px (`h-4 w-4`), white, `gap-2`. Active `opacity-100`, inactive `opacity-35`. None are active on the hero, or once depart is at least `0.92` and the next chapter has not crossed `0.45vh`. A click calls `releaseStory` before scrolling. The jump waits one frame so the hero lock has cleared, then `scrollTo`s and dispatches `scroll`, or the scene stays on the old frame. Laws lands on `LAWS_JUMP`, the end of the diagram and the start of the spread. The tablets are still close. The spread has not begun. Horizontal and vertical scroll to those section ids.
 
 ## Locked choices
 
@@ -135,6 +135,9 @@ Rejected and should stay gone: scroll slowdown / a read-rate, apart yaw that fla
 - `src/components/LoveDiagram.tsx` — 613 diagram
 - `src/components/RelateLaws.tsx` — laws column
 - `src/components/StructureNav.tsx` — three upper-right icons
+- `src/components/CommandmentLinks.tsx` — five red arrows across the commandments
+- `src/components/HorizontalTitle.tsx` — horizontal chapter title above the stones
+- `src/components/HorizontalEssay.tsx` — the five pair essays, scrolled through the center one at a time
 - `src/components/CountRun.tsx` — count-up for stat numbers
 - `src/hooks/use-scroll-animation.tsx` — background progress only. Do not drive the scene with a second instance.
 - `CLAUDE.md` — the spec to keep in sync if the sequence changes. The Outline section is the build map.
