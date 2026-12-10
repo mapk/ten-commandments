@@ -1,7 +1,7 @@
 const TABLET_SCROLL = 2;
 const DIAGRAM_SCROLL = 2.4;
 const SPREAD_SCROLL = 1;
-const RELATE_SCROLL = 7;
+const RELATE_SCROLL = 3.4;
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -43,22 +43,54 @@ export const readTabletReturn = (reduced: boolean) => {
   };
 };
 
-const HORIZONTAL_SCROLL = 1.6;
+const ARROW_SCROLL = 1;
+const CARD_SCROLL = 1;
+const CARD_COUNT = 5;
+const HORIZONTAL_SCROLL = ARROW_SCROLL + CARD_COUNT * CARD_SCROLL;
+const CARD_ENTER = 0.25;
+const CARD_HOLD_END = 0.72;
+const CARD_OFF = 120;
+
+export type HorizontalCard = {
+  index: number;
+  shift: number;
+  held: boolean;
+  dim: number;
+};
+
+const emptyCard = (): HorizontalCard => ({ index: -1, shift: CARD_OFF, held: false, dim: 0 });
+
+const readCard = (into: number, viewport: number): HorizontalCard => {
+  const span = viewport * CARD_SCROLL;
+  const index = Math.floor(into / span);
+  if (index < 0 || index >= CARD_COUNT) return emptyCard();
+  const local = (into - index * span) / span;
+  if (local < CARD_ENTER) {
+    const arrived = smoothstep(local / CARD_ENTER);
+    return { index, shift: (1 - arrived) * CARD_OFF, held: false, dim: arrived };
+  }
+  if (local < CARD_HOLD_END) {
+    return { index, shift: 0, held: true, dim: 1 };
+  }
+  const left = smoothstep((local - CARD_HOLD_END) / (1 - CARD_HOLD_END));
+  return { index, shift: -left * CARD_OFF, held: false, dim: 1 - left };
+};
 
 export const readHorizontal = (reduced: boolean) => {
   const node = document.getElementById("commandments-horizontal");
-  if (!node) return { pair: 0, link: 0 };
+  if (!node) return { pair: 0, link: 0, card: emptyCard() };
   const viewport = window.innerHeight;
-  const top = node.getBoundingClientRect().top;
+  const into = -node.getBoundingClientRect().top;
+  const arrowInto = clamp01(into / (viewport * ARROW_SCROLL));
+  const card = readCard(into - viewport * ARROW_SCROLL, viewport);
   if (reduced) {
-    const shown = top < viewport * 0.85;
-    return { pair: shown ? 1 : 0, link: shown ? 1 : 0 };
+    const shown = node.getBoundingClientRect().top < viewport * 0.85;
+    return { pair: shown ? 1 : 0, link: shown ? 1 : 0, card };
   }
-  const travel = Math.max(node.offsetHeight - viewport, 1);
-  const progress = clamp01(-top / travel);
   return {
-    pair: smoothstep(clamp01(progress / 0.3)),
-    link: clamp01((progress - 0.34) / 0.66),
+    pair: smoothstep(clamp01(arrowInto / 0.3)),
+    link: clamp01((arrowInto - 0.34) / 0.66),
+    card,
   };
 };
 

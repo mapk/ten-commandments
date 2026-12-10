@@ -8,6 +8,8 @@ import LoveDiagram from "@/components/LoveDiagram";
 import RelateLaws from "@/components/RelateLaws";
 import { storyPlay } from "@/lib/story-play";
 import CommandmentLinks from "@/components/CommandmentLinks";
+import HorizontalTitle from "@/components/HorizontalTitle";
+import HorizontalEssay from "@/components/HorizontalEssay";
 import { HORIZONTAL_HEIGHT, RELATE_TOP, TABLET_RETURN_HEIGHT, readHorizontal, readTabletReturn } from "@/lib/tablet-return";
 
 const ScrollAnimation = () => {
@@ -145,6 +147,8 @@ const ScrollAnimation = () => {
       </div>
       <LoveDiagram />
       <CommandmentLinks />
+      <HorizontalTitle />
+      <HorizontalEssay />
       <section id="commandments-horizontal" style={{ height: HORIZONTAL_HEIGHT }} aria-label="Horizontal relationship" />
       <section id="commandments-vertical" className="h-screen" aria-label="Vertical relationship" />
     </div>

@@ -4,6 +4,8 @@ import { readHorizontal } from "@/lib/tablet-return";
 const RED = "#FD5466";
 const PAIRS = 5;
 const CLEARANCE = 14;
+const HEAD = 13;
+const HEAD_HALF = 5.5;
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -145,31 +147,56 @@ const tangentAt = (arrow: Arrow, t: number) => {
   return Math.atan2(after.y - before.y, after.x - before.x);
 };
 
+const travelT = (arrow: Arrow, origin: number, toward: number, pixels: number) => {
+  const steps = 32;
+  let prev = pointAt(arrow, origin);
+  let traveled = 0;
+  for (let step = 1; step <= steps; step += 1) {
+    const t = origin + ((toward - origin) * step) / steps;
+    const next = pointAt(arrow, t);
+    const span = Math.hypot(next.x - prev.x, next.y - prev.y);
+    if (traveled + span >= pixels) {
+      const mix = span === 0 ? 1 : (pixels - traveled) / span;
+      return origin + ((toward - origin) * (step - 1 + mix)) / steps;
+    }
+    traveled += span;
+    prev = next;
+  }
+  return toward;
+};
+
 const LinkArrow = ({ arrow }: { arrow: Arrow }) => {
   const samples = 18;
   const end = Math.max(0.05, arrow.amount);
-  const points: string[] = [];
-  for (let step = 0; step <= samples; step += 1) {
-    const point = pointAt(arrow, (step / samples) * end);
-    points.push(`${point.x.toFixed(1)} ${point.y.toFixed(1)}`);
-  }
   const left = smoothstep(arrow.amount / 0.22);
   const right = smoothstep((arrow.amount - 0.8) / 0.2);
-  const dot = smoothstep((arrow.amount - 0.4) / 0.18);
-  const mid = pointAt(arrow, 0.5);
+  const showLeft = left > 0.02;
+  const showRight = right > 0.02;
+  const inset = HEAD - 2;
+  const start = showLeft ? travelT(arrow, 0, 1, inset) : 0;
+  const stop = Math.min(end, showRight ? travelT(arrow, 1, 0, inset) : end);
+  const points: string[] = [];
+  if (stop - start > 0.002) {
+    for (let step = 0; step <= samples; step += 1) {
+      const point = pointAt(arrow, start + ((stop - start) * step) / samples);
+      points.push(`${point.x.toFixed(1)} ${point.y.toFixed(1)}`);
+    }
+  }
   const leftAngle = ((tangentAt(arrow, 0) + Math.PI) * 180) / Math.PI;
   const rightAngle = (tangentAt(arrow, 1) * 180) / Math.PI;
+  const head = `0,0 ${-HEAD},${-HEAD_HALF} ${-HEAD},${HEAD_HALF}`;
 
   return (
     <g>
-      <path d={`M ${points.join(" L ")}`} fill="none" stroke={RED} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
-      {left > 0.02 ? (
-        <polygon points="0,0 -13,-5.5 -13,5.5" fill={RED} opacity={left} transform={`translate(${arrow.x1} ${arrow.y1}) rotate(${leftAngle})`} />
+      {points.length > 1 ? (
+        <path d={`M ${points.join(" L ")}`} fill="none" stroke={RED} strokeWidth={3} strokeLinecap="butt" strokeLinejoin="round" />
       ) : null}
-      {right > 0.02 ? (
-        <polygon points="0,0 -13,-5.5 -13,5.5" fill={RED} opacity={right} transform={`translate(${arrow.x2} ${arrow.y2}) rotate(${rightAngle})`} />
+      {showLeft ? (
+        <polygon points={head} fill={RED} opacity={left} transform={`translate(${arrow.x1} ${arrow.y1}) rotate(${leftAngle})`} />
       ) : null}
-      {dot > 0.02 ? <circle cx={mid.x} cy={mid.y} r={5.5} fill={RED} opacity={dot} /> : null}
+      {showRight ? (
+        <polygon points={head} fill={RED} opacity={right} transform={`translate(${arrow.x2} ${arrow.y2}) rotate(${rightAngle})`} />
+      ) : null}
     </g>
   );
 };
