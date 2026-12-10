@@ -39,6 +39,18 @@ Do not delete `package-lock.json` to fix that. Stay on React 18 and `@react-thre
 
 The play clock is a `setInterval` (32ms), not `requestAnimationFrame`. The embedded Cursor browser throttles rAF, so a frame-driven clock looks frozen there. `TabletFold` also re-applies the pose on a 50ms interval when frames stall.
 
+## Outline
+
+The journal outline is `docs/ten-commandments-outline.pdf`. The standing map, with status and the unfinished copy, is the Outline section in `CLAUDE.md`. Do not invent chapters that are not on those pages.
+
+Built through the laws chapter (PDF pages 1, 2, 3 right, and 4). Next is page 5 left, “How the tablets relate, horizontally,” then page 5 right, “How the five principles relate, vertically.” Those two are the empty `#commandments-horizontal` and `#commandments-vertical` landings. Their copy is in the PDF. Do not write it until asked.
+
+Evolution of Hebrew (PDF page 3, left: Pictographic, Paleo-Hebrew, DSS Hebrew, Modern Hebrew) is skipped on purpose. Do not build it. Numbering the ten, on the right of that same page, stays.
+
+Still unbuilt after the two structure chapters: page 6 (Subject of Law: 34 subjects the 613 tie to, Torah word counts, laws by book, seven things before creation, New Testament counts, and “Yeshua is the Torah come to provide direction to His people - Israel.”), page 7 (“Which laws are applicable to you?”), and page 9 (about the author, about the project). Page 8 is blank on purpose. Leave it empty.
+
+The tablets’ return into the laws chapter comes from the left and right at mid height. Do not bring them in from the top corners.
+
 ## What the page does
 
 1. Load and refresh land on the hero. `history.scrollRestoration = "manual"`. The Hebrew lines type on in reading order: right column top to bottom, then the left, each line right to left. Until the opening finishes, wheel, touch, and scroll keys are cancelled, and overflow is hidden. A stray scroll position is pinned back to 0. That pin does not run while the arrow is seeking or playing, and it does not run after the story is done. A structure-menu jump sets `storyPlay.done` and clears the overflow lock. The opening interval must bail once `done` is set, or the clock keeps running after the jump.
@@ -99,7 +111,7 @@ After the chart, `#tablet-return` is `TABLET_RETURN_HEIGHT` (`1340vh`). Shared d
 
 Depart 0 when the article bottom (minus padding) is at `0.9vh`. Depart 1 when it is at `0.06vh`. Tablet close is `smoothstep((depart - 0.38) / 0.62)`. Effective spread is the opened spread times `1 - close`. Scrolling back restores the spread and the diagram.
 
-`#commandments-horizontal` and `#commandments-vertical` are empty `h-screen` landings so the menu has somewhere to go. Do not invent their copy.
+`#commandments-horizontal` and `#commandments-vertical` are empty `h-screen` landings so the menu has somewhere to go. Copy for both is on PDF page 5. Do not write it until asked, and do not invent lines that are not on that page.
 
 `StructureNav` renders first in `Index`. Inline style `{ position: "fixed", top: 16, right: 16, left: "auto", zIndex: 40 }` and `dir="ltr"`. Icons are 16px (`h-4 w-4`), white, `gap-2`. Active `opacity-100`, inactive `opacity-35`. None are active on the hero, or once depart is at least `0.92` and the next chapter has not crossed `0.45vh`. A click calls `releaseStory` before scrolling. Horizontal and vertical scroll to those section ids. Laws scrolls to the dock top plus `innerHeight * LAWS_JUMP`.
 
@@ -125,7 +137,8 @@ Rejected and should stay gone: scroll slowdown / a read-rate, apart yaw that fla
 - `src/components/StructureNav.tsx` — three upper-right icons
 - `src/components/CountRun.tsx` — count-up for stat numbers
 - `src/hooks/use-scroll-animation.tsx` — background progress only. Do not drive the scene with a second instance.
-- `CLAUDE.md` — the spec to keep in sync if the sequence changes
+- `CLAUDE.md` — the spec to keep in sync if the sequence changes. The Outline section is the build map.
+- `docs/ten-commandments-outline.pdf` — the journal outline the site is following
 - `public/fonts/FrankRuhlLibre-Bold.ttf` — 3D letters and stone numbers
 - `public/fonts/IBMPlexMono-Regular.ttf` — dimension labels only
 - `public/lovable-uploads/` — drawings. Style reference only.

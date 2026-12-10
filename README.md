@@ -13,6 +13,8 @@ A scroll story about the tablets of the Ten Commandments. One cyan block cracks 
 5. **Laws.** The tablets return. A diagram draws the two great commandments under the 613, and a column about how the laws relate scrolls between the tablets. The numbers in that column count up as they arrive. When the column leaves, the diagram fades and the tablets come back together.
 6. **Menu.** Three white icons stay at the upper right. They jump to the laws chapter, the horizontal chapter, and the vertical chapter. The last two chapters are still empty. On the opening, every icon stays muted.
 
+The full journal is longer than what is on the site. Built work stops after the laws chapter. Next are the horizontal chapter and the vertical chapter. A Hebrew history page (how the script evolved) is left out on purpose. The page-by-page map is in [`CLAUDE.md`](CLAUDE.md), from [`docs/ten-commandments-outline.pdf`](docs/ten-commandments-outline.pdf).
+
 Scrolling back up runs the later steps in reverse and returns you to the hero. With `prefers-reduced-motion` on, the opening skips straight to the letters.
 
 The animation is one Three.js object the whole way through. It doesn't fade between images.
@@ -60,6 +62,7 @@ Other scripts:
 | `tailwind.config.ts` | Color tokens |
 | `public/fonts/` | Fonts for the title, 3D letters, and stats |
 | `public/lovable-uploads/` | Original drawings, kept as the style reference |
+| `docs/ten-commandments-outline.pdf` | The journal outline |
 
 ## Look
 
