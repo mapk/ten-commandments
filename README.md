@@ -11,9 +11,10 @@ A scroll story about the tablets of the Ten Commandments. One cyan block cracks 
 3. **Physical tablets.** When the letters stop, scroll unlocks. The tablets slide apart, and a narrow column about their stone, size, and weight scrolls between them.
 4. **Numbering.** The letters turn into the numbers 1–10. The tablets lift away, and a centered chart compares how each tradition splits the commandments. Abbreviations head the columns. A legend to the left spells them out. The commandment lines sit to the right of the grid.
 5. **Laws.** The tablets return. A diagram draws the two great commandments under the 613, and a column about how the laws relate scrolls between the tablets. The numbers in that column count up as they arrive. When the column leaves, the diagram fades and the tablets come back together.
-6. **Menu.** Three white icons stay at the upper right. They jump to the laws chapter, the horizontal chapter, and the vertical chapter. The last two chapters are still empty. On the opening, every icon stays muted.
+6. **Horizontal.** The next scroll eases the tablets apart a little. Red arrows then draw from top to bottom, one for each pair of commandments.
+7. **Menu.** Three white icons stay at the upper right. They jump to the laws chapter, the horizontal chapter, and the vertical chapter. On the opening, every icon stays muted.
 
-The full journal is longer than what is on the site. Built work stops after the laws chapter. Next are the horizontal chapter and the vertical chapter. A Hebrew history page (how the script evolved) is left out on purpose. The page-by-page map is in [`CLAUDE.md`](CLAUDE.md), from [`docs/ten-commandments-outline.pdf`](docs/ten-commandments-outline.pdf).
+The horizontal essay and the vertical chapter are still empty. A Hebrew history page (how the script evolved) is left out on purpose. The page-by-page map is in [`CLAUDE.md`](CLAUDE.md), from [`docs/ten-commandments-outline.pdf`](docs/ten-commandments-outline.pdf).
 
 Scrolling back up runs the later steps in reverse and returns you to the hero. With `prefers-reduced-motion` on, the opening skips straight to the letters.
 

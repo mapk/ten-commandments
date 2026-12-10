@@ -43,7 +43,27 @@ export const readTabletReturn = (reduced: boolean) => {
   };
 };
 
+const HORIZONTAL_SCROLL = 1.6;
+
+export const readHorizontal = (reduced: boolean) => {
+  const node = document.getElementById("commandments-horizontal");
+  if (!node) return { pair: 0, link: 0 };
+  const viewport = window.innerHeight;
+  const top = node.getBoundingClientRect().top;
+  if (reduced) {
+    const shown = top < viewport * 0.85;
+    return { pair: shown ? 1 : 0, link: shown ? 1 : 0 };
+  }
+  const travel = Math.max(node.offsetHeight - viewport, 1);
+  const progress = clamp01(-top / travel);
+  return {
+    pair: smoothstep(clamp01(progress / 0.3)),
+    link: clamp01((progress - 0.34) / 0.66),
+  };
+};
+
+export const HORIZONTAL_HEIGHT = `${(1 + HORIZONTAL_SCROLL) * 100}vh`;
 export const TABLET_RETURN_HEIGHT = `${(1 + TABLET_SCROLL + DIAGRAM_SCROLL + SPREAD_SCROLL + RELATE_SCROLL) * 100}vh`;
 export const RELATE_TOP = `${(TABLET_SCROLL + DIAGRAM_SCROLL + SPREAD_SCROLL + 0.85) * 100}vh`;
 export const LAWS_CHAPTER = TABLET_SCROLL + DIAGRAM_SCROLL * 0.4;
-export const LAWS_JUMP = TABLET_SCROLL + DIAGRAM_SCROLL + SPREAD_SCROLL;
+export const LAWS_JUMP = TABLET_SCROLL + DIAGRAM_SCROLL;

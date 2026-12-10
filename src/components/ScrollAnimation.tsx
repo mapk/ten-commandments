@@ -7,7 +7,8 @@ import Numbering from "@/components/Numbering";
 import LoveDiagram from "@/components/LoveDiagram";
 import RelateLaws from "@/components/RelateLaws";
 import { storyPlay } from "@/lib/story-play";
-import { RELATE_TOP, TABLET_RETURN_HEIGHT, readTabletReturn } from "@/lib/tablet-return";
+import CommandmentLinks from "@/components/CommandmentLinks";
+import { HORIZONTAL_HEIGHT, RELATE_TOP, TABLET_RETURN_HEIGHT, readHorizontal, readTabletReturn } from "@/lib/tablet-return";
 
 const ScrollAnimation = () => {
   const progressRef = useRef(0);
@@ -15,6 +16,7 @@ const ScrollAnimation = () => {
   const gatherRef = useRef(0);
   const reentryRef = useRef(0);
   const spreadRef = useRef(0);
+  const pairRef = useRef(0);
   const dimensionsRef = useRef(0);
   const reduceMotionRef = useRef(0);
   const hintRef = useRef(0);
@@ -53,6 +55,7 @@ const ScrollAnimation = () => {
       const tabletReturn = readTabletReturn(reduceMotionRef.current > 0.5);
       reentryRef.current = tabletReturn.reentry;
       spreadRef.current = tabletReturn.spread;
+      pairRef.current = readHorizontal(reduceMotionRef.current > 0.5).pair;
 
       const fadeDistance = apartDistance * 0.22;
       const atLetters = storyPlay.done && after >= -1 && after <= 2;
@@ -102,6 +105,7 @@ const ScrollAnimation = () => {
             gatherRef={gatherRef}
             reentryRef={reentryRef}
             spreadRef={spreadRef}
+            pairRef={pairRef}
             dimensionsRef={dimensionsRef}
             reduceMotionRef={reduceMotionRef}
           />
@@ -140,7 +144,8 @@ const ScrollAnimation = () => {
         </div>
       </div>
       <LoveDiagram />
-      <section id="commandments-horizontal" className="h-screen" aria-label="Horizontal relationship" />
+      <CommandmentLinks />
+      <section id="commandments-horizontal" style={{ height: HORIZONTAL_HEIGHT }} aria-label="Horizontal relationship" />
       <section id="commandments-vertical" className="h-screen" aria-label="Vertical relationship" />
     </div>
   );
